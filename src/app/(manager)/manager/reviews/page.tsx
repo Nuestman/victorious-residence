@@ -1,5 +1,11 @@
 import Link from "next/link";
 
+import {
+  PortalTable,
+  SectionCard,
+  SegmentedTabs,
+  StatusPill,
+} from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { expireBookingById } from "@/server/actions/bookings";
 import { requireRole } from "@/server/auth/guards";
@@ -17,8 +23,12 @@ export default async function ManagerReviewsPage({
   const session = await requireRole("MANAGER", "/manager/reviews");
   const params = await searchParams;
   const onlyWithProof = params.proof !== "all";
+  const residenceId = session.user.residenceId;
 
-  const pendingAll = await getManagerReviewQueue({ onlyWithProof: false });
+  const pendingAll = await getManagerReviewQueue({
+    onlyWithProof: false,
+    residenceId,
+  });
 
   for (const row of pendingAll) {
     if (!row.receiptUrl && row.expiresAt.getTime() < Date.now()) {
@@ -26,7 +36,7 @@ export default async function ManagerReviewsPage({
     }
   }
 
-  const queue = await getManagerReviewQueue({ onlyWithProof });
+  const queue = await getManagerReviewQueue({ onlyWithProof, residenceId });
 
   return (
     <PortalShell
@@ -37,71 +47,103 @@ export default async function ManagerReviewsPage({
       userEmail={session.user.email}
       role={session.user.role}
     >
+      <SegmentedTabs
+        tabs={[
+          {
+            href: "/manager/reviews",
+            label: "With deposit proof",
+            active: onlyWithProof,
+          },
+          {
+            href: "/manager/reviews?proof=all",
+            label: "All pending",
+            active: !onlyWithProof,
+          },
+        ]}
+      />
 
-      <div className="flex flex-wrap gap-2 text-sm">
-        <Link
-          href="/manager/reviews"
-          className={
-            onlyWithProof
-              ? "rounded-md bg-stone-900 px-3 py-1.5 font-medium text-white"
-              : "rounded-md border border-stone-300 px-3 py-1.5 font-medium text-stone-800"
-          }
-        >
-          With deposit proof
-        </Link>
-        <Link
-          href="/manager/reviews?proof=all"
-          className={
-            !onlyWithProof
-              ? "rounded-md bg-stone-900 px-3 py-1.5 font-medium text-white"
-              : "rounded-md border border-stone-300 px-3 py-1.5 font-medium text-stone-800"
-          }
-        >
-          All pending
-        </Link>
-      </div>
-
-      {queue.length === 0 ? (
-        <p className="text-sm text-stone-600">
-          No bookings in this queue right now.
-        </p>
-      ) : (
-        <ul className="divide-y divide-stone-200 border border-stone-200">
-          {queue.map((row) => {
-            const hasProof = Boolean(
-              row.receiptUrl && row.paymentReference && row.amountPaid,
-            );
-            return (
-              <li
-                key={row.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-              >
+      <SectionCard title="Pending bookings">
+        <PortalTable
+          rows={queue}
+          rowKey={(row) => row.id}
+          empty="No bookings in this queue right now."
+          columns={[
+            {
+              key: "resident",
+              header: "Resident",
+              cell: (row) => (
                 <div>
-                  <p className="font-medium text-stone-900">
-                    {row.residentName} · {row.roomTypeName} · {row.roomLabel}-
-                    {row.bedLabel}
-                  </p>
-                  <p className="text-sm text-stone-500">
-                    Full GHS {row.amount}
-                    {hasProof
-                      ? ` · paid GHS ${row.amountPaid} · ref ${row.paymentReference}`
-                      : " · awaiting GHS 1,000+ deposit"}
-                    {!hasProof
-                      ? ` · apply by ${row.expiresAt.toLocaleString()}`
-                      : " · reserved"}
+                  <p className="font-medium text-ink">{row.residentName}</p>
+                  <p className="text-xs text-ink/55">
+                    {row.roomTypeName} · {row.roomLabel}-{row.bedLabel}
                   </p>
                 </div>
-                <Link
-                  href={`/manager/reviews/${row.id}`}
-                  className="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-800"
-                >
-                  {hasProof ? "Review" : "Open"}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              ),
+            },
+            {
+              key: "payment",
+              header: "Payment",
+              cell: (row) => {
+                const hasProof = Boolean(
+                  row.receiptUrl && row.paymentReference && row.amountPaid,
+                );
+                return (
+                  <div>
+                    <p className="tabular-nums text-ink/80">
+                      Full GHS {row.amount}
+                    </p>
+                    {hasProof ? (
+                      <p className="text-xs text-ink/55">
+                        Paid GHS {row.amountPaid} · {row.paymentReference}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-amber-800">
+                        Deposit due by {row.expiresAt.toLocaleString()}
+                      </p>
+                    )}
+                  </div>
+                );
+              },
+            },
+            {
+              key: "status",
+              header: "Proof",
+              cell: (row) => {
+                const hasProof = Boolean(
+                  row.receiptUrl && row.paymentReference && row.amountPaid,
+                );
+                return (
+                  <StatusPill tone={hasProof ? "ok" : "warn"}>
+                    {hasProof ? "Ready" : "Awaiting"}
+                  </StatusPill>
+                );
+              },
+            },
+            {
+              key: "actions",
+              header: "",
+              className: "text-right",
+              cell: (row) => {
+                const hasProof = Boolean(
+                  row.receiptUrl && row.paymentReference && row.amountPaid,
+                );
+                return (
+                  <Link
+                    href={`/manager/reviews/${row.id}`}
+                    className={
+                      hasProof
+                        ? "rounded-md bg-forest px-3 py-1.5 text-sm font-medium text-cream"
+                        : "text-sm font-medium text-forest underline-offset-2 hover:underline"
+                    }
+                  >
+                    {hasProof ? "Review" : "Open"}
+                  </Link>
+                );
+              },
+            },
+          ]}
+        />
+      </SectionCard>
     </PortalShell>
   );
 }

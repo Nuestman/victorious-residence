@@ -13,6 +13,60 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Object-storage receipts / avatars / ID cards when scaling (kept as Postgres data URLs for launch)
 - Remaining ROADMAP P1–P3 items
 
+## [0.7.0] - 2026-11-29
+
+### Added
+
+- Resident create / update / delete flows for admin and manager People hubs
+- Staff delete flow, alongside existing create / update support
+- Resident detail edit modal with campus-aware admin/manager controls
+
+### Changed
+
+- Staff directory actions now open profile-style detail views via `View`
+- Staff detail pages now use the same square avatar + details hero pattern as resident/booking detail
+- Staff edit forms moved behind detail-page edit actions to reduce page clutter
+- Resident and staff detail pages now expose modal edit actions from the details column
+- Default fallback avatar artwork updated for square cover usage
+
+### Fixed
+
+- Default avatar illustration no longer leaks outside its background in detail hero cards
+
+## [0.6.0] - 2026-11-29
+
+### Added
+
+- Shared portal UI kit (`SectionCard`, `PortalTable`, `SegmentedTabs`, `StatusPill`, `DashboardStats`, `DetailGrid`, create/portal modals)
+- Hub routes with tabbed navigation
+  - `/admin/people` (residents | staff), `/admin/rooms` (types | provision), `/admin/payments`
+  - `/manager/people`, `/manager/payments`
+  - `/resident/browse` (room browsing; `/resident` is now Overview)
+- Staff detail view for staff edit pages; approve/reject review actions via modals
+
+### Changed
+
+- Migrate Next.js 16 `middleware.ts` → `proxy.ts` (role-gated Auth.js request proxy)
+- Portal information architecture — sidebar consolidated; legacy list paths redirect to hubs
+  - `/admin|manager/residents|staff` → `/…/people?tab=…`
+  - `/admin/room-types|provision` → `/admin/rooms?tab=…`
+  - `/admin|manager/balances` → `/…/payments`
+- Admin, manager, and resident overviews rebuilt with linked stats and tables
+- Booking manage, profile, balances, audit, occupancy, and reviews restyled onto portal primitives
+- Portal footer keeps Public site only; version remains in the sidebar footer (matched bar height)
+- `UserAvatar` sized API (`sm`–`xl`) + fill modes
+
+### Fixed
+
+- Manager overview, review queue, and recent reviews scoped to the manager’s campus
+- Portal mobile menu closes reliably on navigate
+
+### Planned (carried)
+
+- Soft-launch UAT; production secret hygiene
+- Object storage for receipts, avatars, and ID cards
+- Live MoMo/bank gateways, maintenance tickets (see ROADMAP)
+
 ## [0.5.0] - 2026-11-27
 
 ### Added
@@ -143,7 +197,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Project proposal, invoice draft, and architecture plan
 - Environment template (`.env.example`)
 
-[Unreleased]: https://github.com/Nuestman/victorious-residence/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Nuestman/victorious-residence/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Nuestman/victorious-residence/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/Nuestman/victorious-residence/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Nuestman/victorious-residence/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Nuestman/victorious-residence/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Nuestman/victorious-residence/compare/v0.2.0...v0.3.0

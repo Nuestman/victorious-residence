@@ -61,6 +61,8 @@ async function writeAudit(
 
 function revalidateProfile() {
   revalidatePath("/profile");
+  revalidatePath("/admin/people");
+  revalidatePath("/manager/people");
   revalidatePath("/admin/residents");
   revalidatePath("/manager/residents");
   revalidatePath("/admin");

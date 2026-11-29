@@ -13,6 +13,8 @@ type BookingManagePanelProps = {
   currentAmount: string;
   amountPaid?: string | null;
   upgradeOptions: UpgradeBedOption[];
+  /** When true, omit the panel heading (e.g. already wrapped in SectionCard). */
+  hideHeading?: boolean;
 };
 
 export function BookingManagePanel({
@@ -24,22 +26,31 @@ export function BookingManagePanel({
   currentAmount,
   amountPaid,
   upgradeOptions,
+  hideHeading = false,
 }: BookingManagePanelProps) {
   if (paymentStatus === "FAILED") {
     return null;
   }
 
   return (
-    <section className="space-y-4">
-      <div>
-        <h2 className="text-lg font-medium text-stone-900">
-          {mode === "staff" ? "Manage booking" : "Manage your booking"}
-        </h2>
-        <p className="text-sm text-stone-600">
+    <div className="space-y-4">
+      {hideHeading ? null : (
+        <div>
+          <h2 className="font-display text-2xl text-ink">
+            {mode === "staff" ? "Manage booking" : "Manage your booking"}
+          </h2>
+          <p className="mt-1 text-sm text-ink/65">
+            Cancel to release the bed, or move to another available room on this
+            campus.
+          </p>
+        </div>
+      )}
+      {hideHeading ? (
+        <p className="text-sm text-ink/65">
           Cancel to release the bed, or move to another available room on this
           campus.
         </p>
-      </div>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         <UpgradeBookingForm
           bookingId={bookingId}
@@ -55,6 +66,6 @@ export function BookingManagePanel({
           isOccupied={isOccupied}
         />
       </div>
-    </section>
+    </div>
   );
 }

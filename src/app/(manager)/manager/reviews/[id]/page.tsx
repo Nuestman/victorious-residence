@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 
 import { BookingManagePanel } from "@/components/booking/booking-manage-panel";
 import { ReviewActionsForm } from "@/components/manager/review-actions-form";
+import { SectionCard, StatusPill } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
+import { UserAvatar } from "@/components/site/user-avatar";
 import { PaymentBalanceSummary } from "@/components/staff/payment-balance-summary";
 import { PaymentReminderButton } from "@/components/staff/payment-reminder-button";
 import { getPaymentBalance } from "@/lib/booking";
@@ -55,6 +57,13 @@ export default async function ManagerReviewDetailPage({
     ? await getUpgradeBedOptions(booking.residenceId, booking.bedSpaceId)
     : [];
 
+  const statusTone =
+    booking.paymentStatus === "SUCCESS"
+      ? "ok"
+      : booking.paymentStatus === "FAILED"
+        ? "danger"
+        : "warn";
+
   return (
     <PortalShell
       title={`${booking.roomLabel}-${booking.bedLabel}`}
@@ -66,119 +75,145 @@ export default async function ManagerReviewDetailPage({
     >
       <Link
         href="/manager/reviews"
-        className="text-sm text-stone-500 hover:text-stone-800"
+        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
       >
-        ← Review queue
+        Back to review queue
       </Link>
 
-      <dl className="grid gap-3 border border-stone-200 px-4 py-3 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-stone-500">Resident</dt>
-          <dd className="font-medium text-stone-900">{booking.residentName}</dd>
-        </div>
-        <div>
-          <dt className="text-stone-500">Contact</dt>
-          <dd className="font-medium text-stone-900">
-            {booking.residentEmail}
-            {booking.residentPhone ? ` · ${booking.residentPhone}` : null}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-stone-500">Payment status</dt>
-          <dd className="font-medium text-stone-900">{booking.paymentStatus}</dd>
-        </div>
-        <div>
-          <dt className="text-stone-500">Bed status</dt>
-          <dd className="font-medium text-stone-900">{booking.bedStatus}</dd>
-        </div>
-        <div>
-          <dt className="text-stone-500">Payment reference</dt>
-          <dd className="font-medium text-stone-900">
-            {booking.paymentReference ?? "—"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-stone-500">
-            {booking.receiptUrl ? "Reservation" : "Application due"}
-          </dt>
-          <dd className="font-medium text-stone-900">
-            {booking.receiptUrl
-              ? "Held until approve / reject (deposit non-refundable)"
-              : booking.expiresAt.toLocaleString()}
-          </dd>
-        </div>
-        {booking.reviewNote ? (
-          <div className="sm:col-span-2">
-            <dt className="text-stone-500">Review note</dt>
-            <dd className="font-medium text-stone-900">{booking.reviewNote}</dd>
+      <SectionCard title="Booking">
+        <div className="grid items-stretch gap-4 md:grid-cols-3">
+          <div className="flex flex-col justify-center rounded-2xl border border-ink/10 bg-white px-5 py-5 sm:px-6 md:col-span-2">
+            <div className="space-y-2 border-b border-ink/10 pb-5">
+              <p className="font-display text-4xl leading-tight text-ink sm:text-5xl">
+                {booking.residentName}
+              </p>
+              <p className="text-lg text-ink/60 sm:text-xl">
+                {booking.residentEmail}
+                {booking.residentPhone ? ` · ${booking.residentPhone}` : ""}
+              </p>
+            </div>
+            <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+              <div className="space-y-1">
+                <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                  Payment status
+                </dt>
+                <dd>
+                  <StatusPill tone={statusTone}>
+                    {booking.paymentStatus}
+                  </StatusPill>
+                </dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                  Bed status
+                </dt>
+                <dd>
+                  <StatusPill tone="muted">{booking.bedStatus}</StatusPill>
+                </dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                  Payment reference
+                </dt>
+                <dd className="font-medium text-ink">
+                  {booking.paymentReference ?? "—"}
+                </dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                  {booking.receiptUrl ? "Reservation" : "Application due"}
+                </dt>
+                <dd className="font-medium text-ink">
+                  {booking.receiptUrl
+                    ? "Held until approve / reject (deposit non-refundable)"
+                    : booking.expiresAt.toLocaleString()}
+                </dd>
+              </div>
+              {booking.reviewNote ? (
+                <div className="space-y-1 sm:col-span-2">
+                  <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                    Review note
+                  </dt>
+                  <dd className="font-medium text-ink">{booking.reviewNote}</dd>
+                </div>
+              ) : null}
+            </dl>
           </div>
-        ) : null}
-      </dl>
+          <div className="relative aspect-square overflow-hidden rounded-2xl bg-cream md:col-span-1">
+            <UserAvatar
+              name={booking.residentName}
+              imageUrl={booking.residentAvatarUrl}
+              fill="cover"
+            />
+          </div>
+        </div>
+      </SectionCard>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium text-stone-900">Payment tracking</h2>
-        <PaymentBalanceSummary
-          amount={booking.amount}
-          amountPaid={booking.amountPaid}
-        />
-        <PaymentReminderButton
-          bookingId={booking.id}
-          remaining={balance.remaining}
-          residentEmail={booking.residentEmail}
-        />
-      </section>
+      <SectionCard title="Payment tracking">
+        <div className="space-y-4">
+          <PaymentBalanceSummary
+            amount={booking.amount}
+            amountPaid={booking.amountPaid}
+          />
+          <PaymentReminderButton
+            bookingId={booking.id}
+            remaining={balance.remaining}
+          />
+        </div>
+      </SectionCard>
 
       {booking.receiptUrl ? (
-        <section className="space-y-2">
-          <h2 className="text-lg font-medium text-stone-900">Deposit receipt</h2>
+        <SectionCard title="Deposit receipt">
           {booking.receiptUrl.startsWith("data:image/") ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={booking.receiptUrl}
               alt="Resident payment receipt"
-              className="max-h-96 rounded border border-stone-200"
+              className="max-h-96 max-w-full rounded-xl border border-ink/10 object-contain"
             />
           ) : booking.receiptUrl.startsWith("data:application/pdf") ? (
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-ink/65">
               PDF receipt on file (embedded). Ask resident to resend as image if
               you need a visual check.
             </p>
           ) : (
-            <p className="text-sm text-stone-600">Receipt on file.</p>
+            <p className="text-sm text-ink/65">Receipt on file.</p>
           )}
-        </section>
+        </SectionCard>
       ) : (
-        <p className="text-sm text-amber-800">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           No deposit receipt yet — the bed is not reserved. You can close the
           application if needed.
         </p>
       )}
 
       {canReview ? (
-        <section className="max-w-xl space-y-3">
-          <h2 className="text-lg font-medium text-stone-900">Decision</h2>
+        <SectionCard title="Decision">
           <ReviewActionsForm bookingId={booking.id} hasProof={hasProof} />
-        </section>
+        </SectionCard>
       ) : (
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-ink/65">
           This booking is already {booking.paymentStatus.toLowerCase()}.
         </p>
       )}
 
       {canManage ? (
-        <BookingManagePanel
-          bookingId={booking.id}
-          mode="staff"
-          paymentStatus={booking.paymentStatus}
-          hasDeposit={Boolean(booking.receiptUrl || booking.amountPaid)}
-          isOccupied={
-            booking.paymentStatus === "SUCCESS" ||
-            booking.bedStatus === "OCCUPIED"
-          }
-          currentAmount={booking.amount}
-          amountPaid={booking.amountPaid}
-          upgradeOptions={upgradeOptions}
-        />
+        <SectionCard title="Manage booking">
+          <BookingManagePanel
+            bookingId={booking.id}
+            mode="staff"
+            paymentStatus={booking.paymentStatus}
+            hasDeposit={Boolean(booking.receiptUrl || booking.amountPaid)}
+            isOccupied={
+              booking.paymentStatus === "SUCCESS" ||
+              booking.bedStatus === "OCCUPIED"
+            }
+            currentAmount={booking.amount}
+            amountPaid={booking.amountPaid}
+            upgradeOptions={upgradeOptions}
+            hideHeading
+          />
+        </SectionCard>
       ) : null}
     </PortalShell>
   );

@@ -44,7 +44,7 @@ export function ResidentsList({
             <UserAvatar
               name={row.fullName}
               imageUrl={row.avatarUrl}
-              className="h-10 w-10 shrink-0 rounded-full object-cover"
+              size="md"
             />
             <div className="min-w-0">
               <p className="font-medium text-stone-900">{row.fullName}</p>

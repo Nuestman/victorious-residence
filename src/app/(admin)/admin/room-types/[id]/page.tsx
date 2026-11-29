@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
 import { RoomTypeForm } from "@/components/admin/room-type-form";
+import { SectionCard } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { requireAdmin } from "@/server/auth/guards";
 import { db } from "@/server/db";
@@ -53,24 +54,27 @@ export default async function EditRoomTypePage({
       role={session.user.role}
     >
       <Link
-        href="/admin/room-types"
-        className="text-sm text-forest"
+        href="/admin/rooms?tab=types"
+        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
       >
         Back to room types
       </Link>
-      <div className="max-w-xl">
-        <RoomTypeForm
-          mode="edit"
-          roomType={{
-            ...roomType,
-            amenities: roomType.amenities ?? [],
-            gallery: gallery.map((image) => ({
-              url: image.url,
-              caption: image.caption,
-            })),
-          }}
-        />
-      </div>
+
+      <SectionCard title="Room type">
+        <div className="max-w-xl">
+          <RoomTypeForm
+            mode="edit"
+            roomType={{
+              ...roomType,
+              amenities: roomType.amenities ?? [],
+              gallery: gallery.map((image) => ({
+                url: image.url,
+                caption: image.caption,
+              })),
+            }}
+          />
+        </div>
+      </SectionCard>
     </PortalShell>
   );
 }

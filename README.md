@@ -2,15 +2,15 @@
 
 Production hostel inventory, resident booking, and payment-review system.
 
-**Version:** `0.5.0` · **Stack:** Next.js · Drizzle · PostgreSQL (Neon) · Auth.js · Tailwind · Resend
+**Version:** `0.7.0` · **Stack:** Next.js · Drizzle · PostgreSQL (Neon) · Auth.js · Tailwind · Resend
 
-## What's in `0.5.0`
+## What's in `0.7.0`
 
-- Cancel residence / booking and upgrade or change rooms (resident + staff)
-- Resident ID card photo uploads (Ghana Card / student ID); staff can view on resident detail
-- Brand logos, favicons, and email wordmark
-- Git + Neon `development` workflow with sync Action to `master`
-- Everything from `0.4.0` (public site, campuses/staff, deposit booking, balances, audit, profile)
+- Full resident and staff CRUD from the People hubs
+- Staff profile pages now open as detail views, with modal edit/delete actions
+- Resident detail pages now include inline admin/manager edit/delete actions
+- Shared square hero avatar/details layout across booking, resident, and staff detail screens
+- Everything from `0.6.0` (portal IA hubs, shared UI kit, Next.js 16 Proxy, campus-scoped manager ops)
 
 ## Branches
 

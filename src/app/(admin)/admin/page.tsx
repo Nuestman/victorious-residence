@@ -2,6 +2,12 @@ import Link from "next/link";
 import { and, count, eq } from "drizzle-orm";
 
 import { ResidenceSwitcher } from "@/components/admin/residence-switcher";
+import {
+  DashboardStats,
+  PortalTable,
+  SectionCard,
+  StatusPill,
+} from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import {
   listActiveResidences,
@@ -9,7 +15,7 @@ import {
 } from "@/server/admin-residence";
 import { requireAdmin } from "@/server/auth/guards";
 import { db } from "@/server/db";
-import { bedSpaces, rooms, roomTypes, users } from "@/server/db/schema";
+import { bedSpaces, bookings, rooms, roomTypes, users } from "@/server/db/schema";
 import { getAvailableBedsByRoomType } from "@/server/queries/availability";
 import { countNewContactInquiries } from "@/server/queries/contact-inquiries";
 
@@ -50,6 +56,18 @@ export default async function AdminHomePage() {
           ),
         )
     : [{ value: 0 }];
+  const [pendingPayments] = residenceId
+    ? await db
+        .select({ value: count() })
+        .from(bookings)
+        .innerJoin(users, eq(bookings.residentId, users.id))
+        .where(
+          and(
+            eq(users.residenceId, residenceId),
+            eq(bookings.paymentStatus, "PENDING"),
+          ),
+        )
+    : [{ value: 0 }];
 
   const availability = await getAvailableBedsByRoomType(
     residenceId ?? undefined,
@@ -61,8 +79,8 @@ export default async function AdminHomePage() {
 
   return (
     <PortalShell
-      title="Admin CMS"
-      description="Manage campuses, inventory, residents, and staff."
+      title="Admin overview"
+      description="Campus health, inventory, and next actions."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
@@ -70,82 +88,137 @@ export default async function AdminHomePage() {
     >
       <ResidenceSwitcher residences={residences} selectedId={residenceId} />
       {workingName ? (
-        <p className="text-sm text-stone-600">
-          Overview for <strong>{workingName}</strong>.
+        <p className="text-sm text-ink/65">
+          Dashboard for <strong className="text-ink">{workingName}</strong>
         </p>
       ) : null}
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {[
-          { label: "Room types", value: typeCount.value },
-          { label: "Rooms", value: roomCount.value },
-          { label: "Available beds", value: availableBeds.value },
-          { label: "Users (campus)", value: userCount.value },
-          { label: "New messages", value: newMessages },
-        ].map((stat) => (
-          <div key={stat.label} className="border border-stone-200 px-4 py-3">
-            <p className="text-sm text-stone-500">{stat.label}</p>
-            <p className="mt-1 text-2xl font-semibold text-stone-900">
-              {stat.value}
-            </p>
-          </div>
-        ))}
-      </section>
+      <DashboardStats
+        stats={[
+          {
+            label: "Room types",
+            value: typeCount.value,
+            href: "/admin/rooms?tab=types",
+          },
+          {
+            label: "Rooms",
+            value: roomCount.value,
+            href: "/admin/rooms?tab=provision",
+          },
+          {
+            label: "Available beds",
+            value: availableBeds.value,
+            href: "/admin/occupancy",
+          },
+          {
+            label: "Campus users",
+            value: userCount.value,
+            href: "/admin/people",
+          },
+          {
+            label: "Pending payments",
+            value: pendingPayments.value,
+            href: "/admin/payments",
+            hint: "Bookings awaiting deposit or confirmation",
+          },
+          {
+            label: "New messages",
+            value: newMessages,
+            href: "/admin/inquiries",
+          },
+        ]}
+      />
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-medium text-stone-900">Availability</h2>
-          <div className="flex gap-2">
+      <SectionCard
+        title="Availability by type"
+        description="Live bed counts for the selected campus."
+        actions={
+          <Link
+            href="/admin/occupancy"
+            className="text-sm font-medium text-forest underline-offset-2 hover:underline"
+          >
+            Open occupancy
+          </Link>
+        }
+      >
+        <PortalTable
+          rows={availability}
+          rowKey={(row) => row.id}
+          empty="No room types with inventory for this campus yet."
+          columns={[
+            {
+              key: "name",
+              header: "Room type",
+              cell: (row) => (
+                <div>
+                  <p className="font-medium text-ink">{row.name}</p>
+                  <p className="text-xs text-ink/55">
+                    {row.capacity}-in-1 · GHS {row.pricePerBed} / bed
+                  </p>
+                </div>
+              ),
+            },
+            {
+              key: "available",
+              header: "Available",
+              cell: (row) => (
+                <StatusPill
+                  tone={row.availableBeds > 0 ? "ok" : "muted"}
+                >{`${row.availableBeds} / ${row.totalBeds}`}</StatusPill>
+              ),
+            },
+            {
+              key: "actions",
+              header: "",
+              className: "text-right",
+              cell: (row) => (
+                <Link
+                  href={`/admin/room-types/${row.id}`}
+                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
+                >
+                  Edit
+                </Link>
+              ),
+            },
+          ]}
+        />
+      </SectionCard>
+
+      <SectionCard title="Shortcuts">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              href: "/admin/residences",
+              label: "Residences",
+              hint: "Campuses & showcase",
+            },
+            {
+              href: "/admin/rooms",
+              label: "Rooms",
+              hint: "Types & provision",
+            },
+            {
+              href: "/admin/people",
+              label: "People",
+              hint: "Residents & staff",
+            },
+            {
+              href: "/admin/inquiries",
+              label: "Messages",
+              hint: "Contact inbox",
+            },
+          ].map((item) => (
             <Link
-              href="/admin/residences"
-              className="text-sm font-medium text-stone-800 underline"
+              key={item.href}
+              href={item.href}
+              className="rounded-xl border border-ink/10 bg-white px-4 py-4 transition hover:border-forest/30 hover:bg-cream/50"
             >
-              Residences
+              <p className="font-medium text-ink">{item.label}</p>
+              <p className="mt-1 text-xs text-ink/55">{item.hint}</p>
             </Link>
-            <Link
-              href="/admin/staff"
-              className="text-sm font-medium text-stone-800 underline"
-            >
-              Staff
-            </Link>
-            <Link
-              href="/admin/room-types"
-              className="text-sm font-medium text-stone-800 underline"
-            >
-              Manage types
-            </Link>
-            <Link
-              href="/admin/inquiries"
-              className="text-sm font-medium text-stone-800 underline"
-            >
-              Messages
-            </Link>
-          </div>
-        </div>
-        <ul className="divide-y divide-stone-200 border border-stone-200">
-          {availability.map((row) => (
-            <li
-              key={row.id}
-              className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
-            >
-              <div>
-                <p className="font-medium text-stone-900">{row.name}</p>
-                <p className="text-sm text-stone-500">
-                  {row.capacity}-in-1 · GHS {row.pricePerBed} / bed
-                </p>
-              </div>
-              <p className="text-sm font-medium text-stone-800">
-                {row.availableBeds} / {row.totalBeds} available
-              </p>
-            </li>
           ))}
-          {availability.length === 0 ? (
-            <li className="px-4 py-6 text-sm text-stone-600">
-              No room types for this campus yet.
-            </li>
-          ) : null}
-        </ul>
-      </section>
+        </div>
+      </SectionCard>
     </PortalShell>
   );
 }

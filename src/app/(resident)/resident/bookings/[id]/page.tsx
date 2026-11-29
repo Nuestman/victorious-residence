@@ -2,6 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BookingManagePanel } from "@/components/booking/booking-manage-panel";
+import {
+  DetailGrid,
+  SectionCard,
+  StatusPill,
+} from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { PaymentProofForm } from "@/components/resident/payment-proof-form";
 import {
@@ -63,6 +68,18 @@ export default async function BookingDetailPage({
     ? await getUpgradeBedOptions(booking.residenceId, booking.bedSpaceId)
     : [];
 
+  const statusLabel =
+    booking.paymentStatus === "PENDING" && reserved
+      ? "Deposit submitted — awaiting review"
+      : booking.paymentStatus;
+
+  const statusTone =
+    booking.paymentStatus === "SUCCESS"
+      ? "ok"
+      : booking.paymentStatus === "FAILED"
+        ? "danger"
+        : "warn";
+
   return (
     <PortalShell
       title={`${booking.roomLabel}-${booking.bedLabel}`}
@@ -74,85 +91,81 @@ export default async function BookingDetailPage({
     >
       <Link
         href="/resident/bookings"
-        className="text-sm text-stone-500 hover:text-stone-800"
+        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
       >
-        ← My bookings
+        Back to my bookings
       </Link>
 
-      <dl className="grid gap-3 border border-stone-200 px-4 py-3 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-stone-500">Status</dt>
-          <dd className="font-medium text-stone-900">
-            {booking.paymentStatus === "PENDING" && reserved
-              ? "Deposit submitted — awaiting review"
-              : booking.paymentStatus}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-stone-500">Bed status</dt>
-          <dd className="font-medium text-stone-900">{booking.bedStatus}</dd>
-        </div>
-        <div>
-          <dt className="text-stone-500">Reservation</dt>
-          <dd className="font-medium text-stone-900">
-            {reserved || booking.paymentStatus === "SUCCESS"
-              ? "Reserved (deposit on file)"
-              : "Not reserved until GHS " +
-                MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH") +
-                "+ deposit"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-stone-500">
-            {reserved ? "Application started" : "Apply by"}
-          </dt>
-          <dd className="font-medium text-stone-900">
-            {reserved
-              ? booking.createdAt.toLocaleString()
-              : booking.expiresAt.toLocaleString()}
-          </dd>
-        </div>
-        {booking.amountPaid ? (
-          <div>
-            <dt className="text-stone-500">Amount paid (claimed)</dt>
-            <dd className="font-medium text-stone-900">
-              GHS {booking.amountPaid}
-              {remaining !== null && remaining > 0
-                ? ` · balance GHS ${remaining.toFixed(2)}`
-                : remaining === 0
-                  ? " · paid in full"
-                  : ""}
-            </dd>
-          </div>
-        ) : null}
-        {booking.paymentReference ? (
-          <div>
-            <dt className="text-stone-500">Payment reference</dt>
-            <dd className="font-medium text-stone-900">
-              {booking.paymentReference}
-            </dd>
-          </div>
-        ) : null}
-        {booking.reviewNote ? (
-          <div className="sm:col-span-2">
-            <dt className="text-stone-500">Review note</dt>
-            <dd className="font-medium text-stone-900">{booking.reviewNote}</dd>
-          </div>
-        ) : null}
-      </dl>
+      <SectionCard title="Booking details">
+        <DetailGrid
+          fields={[
+            {
+              label: "Status",
+              value: <StatusPill tone={statusTone}>{statusLabel}</StatusPill>,
+            },
+            {
+              label: "Bed status",
+              value: <StatusPill tone="muted">{booking.bedStatus}</StatusPill>,
+            },
+            {
+              label: "Reservation",
+              value:
+                reserved || booking.paymentStatus === "SUCCESS"
+                  ? "Reserved (deposit on file)"
+                  : `Not reserved until GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}+ deposit`,
+            },
+            {
+              label: reserved ? "Application started" : "Apply by",
+              value: reserved
+                ? booking.createdAt.toLocaleString()
+                : booking.expiresAt.toLocaleString(),
+            },
+            ...(booking.amountPaid
+              ? [
+                  {
+                    label: "Amount paid (claimed)",
+                    value: `GHS ${booking.amountPaid}${
+                      remaining !== null && remaining > 0
+                        ? ` · balance GHS ${remaining.toFixed(2)}`
+                        : remaining === 0
+                          ? " · paid in full"
+                          : ""
+                    }`,
+                  },
+                ]
+              : []),
+            ...(booking.paymentReference
+              ? [
+                  {
+                    label: "Payment reference",
+                    value: booking.paymentReference,
+                  },
+                ]
+              : []),
+            ...(booking.reviewNote
+              ? [
+                  {
+                    label: "Review note",
+                    value: booking.reviewNote,
+                    wide: true,
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </SectionCard>
 
       {booking.receiptUrl ? (
-        <section className="space-y-2">
-          <h2 className="text-lg font-medium text-stone-900">Receipt on file</h2>
+        <SectionCard title="Receipt on file">
           {booking.receiptUrl.startsWith("data:image/") ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={booking.receiptUrl}
               alt="Uploaded payment receipt"
-              className="max-h-80 rounded border border-stone-200"
+              className="max-h-80 max-w-full rounded-xl border border-ink/10 object-contain"
             />
           ) : (
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-ink/65">
               Receipt uploaded
               {booking.receiptUrl.startsWith("data:application/pdf")
                 ? " (PDF)"
@@ -160,46 +173,40 @@ export default async function BookingDetailPage({
               .
             </p>
           )}
-        </section>
+        </SectionCard>
       ) : null}
 
       {canSubmitProof ? (
-        <section className="max-w-lg space-y-4 rounded-lg border border-forest/25 bg-cream/60 p-5 sm:p-6">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold tracking-[0.14em] text-brass uppercase">
-              Next step
-            </p>
-            <h2 className="text-xl font-medium text-stone-900">
-              Pay deposit to reserve
-            </h2>
-            <p className="text-sm text-stone-600">
-              Pay at least GHS{" "}
-              {MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")} by MoMo or
-              bank transfer (non-refundable). The bed is only reserved after you
-              submit this proof. Full price is GHS {booking.amount}.
-            </p>
+        <SectionCard
+          title="Pay deposit to reserve"
+          description={`Pay at least GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")} by MoMo or bank transfer (non-refundable). The bed is only reserved after you submit this proof. Full price is GHS ${booking.amount}.`}
+        >
+          <div className="max-w-lg rounded-xl border border-forest/20 bg-cream/60 p-5">
+            <PaymentProofForm
+              bookingId={booking.id}
+              fullAmount={booking.amount}
+            />
           </div>
-          <PaymentProofForm
-            bookingId={booking.id}
-            fullAmount={booking.amount}
-          />
-        </section>
+        </SectionCard>
       ) : null}
 
       {canManage ? (
-        <BookingManagePanel
-          bookingId={booking.id}
-          mode="resident"
-          paymentStatus={booking.paymentStatus}
-          hasDeposit={Boolean(booking.receiptUrl || booking.amountPaid)}
-          isOccupied={
-            booking.paymentStatus === "SUCCESS" ||
-            booking.bedStatus === "OCCUPIED"
-          }
-          currentAmount={booking.amount}
-          amountPaid={booking.amountPaid}
-          upgradeOptions={upgradeOptions}
-        />
+        <SectionCard title="Manage booking">
+          <BookingManagePanel
+            bookingId={booking.id}
+            mode="resident"
+            paymentStatus={booking.paymentStatus}
+            hasDeposit={Boolean(booking.receiptUrl || booking.amountPaid)}
+            isOccupied={
+              booking.paymentStatus === "SUCCESS" ||
+              booking.bedStatus === "OCCUPIED"
+            }
+            currentAmount={booking.amount}
+            amountPaid={booking.amountPaid}
+            upgradeOptions={upgradeOptions}
+            hideHeading
+          />
+        </SectionCard>
       ) : null}
     </PortalShell>
   );

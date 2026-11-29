@@ -44,6 +44,7 @@ export async function listOutstandingBalances(options?: {
       residentName: users.fullName,
       residentEmail: users.email,
       residentPhone: users.phone,
+      residentAvatarUrl: users.avatarUrl,
       bedLabel: bedSpaces.label,
       bedStatus: bedSpaces.status,
       roomLabel: rooms.label,

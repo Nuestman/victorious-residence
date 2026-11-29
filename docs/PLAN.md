@@ -7,21 +7,21 @@
 
 ---
 
-## Progress (as of 2026-11-27 · app `0.5.0`)
+## Progress (as of 2026-11-29 · app `0.7.0`)
 
 ### Done — Phase 0 Foundation
 - [x] Next.js + TypeScript + Tailwind app scaffold
 - [x] Neon Postgres project + Drizzle schema (all core tables, enums, indexes)
 - [x] Initial migration (`drizzle/0000_init.sql`) + `db:push` / `db:seed`
 - [x] Auth.js credentials login/logout for `RESIDENT` / `MANAGER` / `ADMIN`
-- [x] Role-gated middleware for `/resident`, `/manager`, `/admin`
+- [x] Role-gated Next.js Proxy for `/resident`, `/manager`, `/admin`, `/profile`
 - [x] Env template (`.env.example`); local `.env.local` (gitignored)
 - [x] Seed: 1 residence, 3 demo users, 3 room types, rooms + 22 bed spaces
 - [x] Portal shells with live read-only counts (availability / occupancy / room types)
 
 ### Done — Phase 1 Inventory CMS
-- [x] Admin RoomType CRUD (create / edit / deactivate) — `/admin/room-types`
-- [x] Bulk provision N rooms of a type (auto-create bed spaces by capacity) — `/admin/provision`
+- [x] Admin RoomType CRUD (create / edit / deactivate) — `/admin/rooms` (types tab; legacy `/admin/room-types`)
+- [x] Bulk provision N rooms of a type (auto-create bed spaces by capacity) — `/admin/rooms` (provision tab)
 - [x] Occupancy board (room → bed matrix) — `/admin/occupancy`
 - [x] Shared availability / occupancy query helpers — `src/server/queries/availability.ts`
 
@@ -34,22 +34,25 @@
 - [x] Cron: expire unpaid applications only (`/api/cron/expire-bookings`)
 
 ### Done — Phase 3 Manager workflow
-- [x] Review queue (`/manager/reviews`)
-- [x] Approve / Reject with audit log (`/manager/reviews/[id]`)
-- [x] Dashboard counts + ready-to-review preview
+- [x] Review queue (`/manager/reviews`) — campus-scoped
+- [x] Approve / Reject with audit log (`/manager/reviews/[id]`; modal actions)
+- [x] Dashboard counts + ready-to-review preview (campus-scoped)
 - [x] Race-safe approve/reject (`UPDATE … WHERE payment_status = 'PENDING'`)
-- [x] Payment balances + reminder emails (`/manager/balances`)
+- [x] Payment balances + reminder emails (`/manager/payments`; legacy `/manager/balances`)
 
 ### Done — Phase 4 Hardening & launch (partial)
 - [x] Resident self-registration (`/register`)
 - [x] Staff training checklist (`docs/training-checklist.md`)
-- [x] Residents list + detail in manager and admin portals
+- [x] Residents + staff under People hubs (`/admin|manager/people`) with detail pages
 - [x] User profile (`/profile`) + enriched resident fields
 - [x] Resident ID card photo uploads (national + student); staff view on resident detail
 - [x] Public showcase site + contact / inquiries + Resend mail
 - [x] Admin audit log UI (`/admin/audit`)
 - [x] Cancel residence / upgrade room (resident + manager/admin)
 - [x] Brand logos, favicons, portal/public/email chrome
+- [x] Shared portal UI kit + IA hubs; resident Browse vs Overview (`0.6.0`)
+- [x] Full resident/staff CRUD from People hubs + profile-style detail actions (`0.7.0`)
+- [x] Next.js 16 Proxy (`src/proxy.ts`) replacing deprecated middleware
 - [ ] Soft launch UAT with Victorious management
 - [ ] Change demo passwords / production secrets hygiene
 - Deferred (scale later): S3/Vercel Blob for receipts / avatars / ID cards — **data URLs for launch**
@@ -65,7 +68,7 @@
 | Inventory unit    | **BedSpace**                                                   | Availability, holds, and occupancy are always per bed                  |
 | Payments (launch) | ≥ GHS 1,000 non-refundable deposit → reserve → manager review  | Schema still gateway-ready for live MoMo/bank later                    |
 | Tenancy           | Multi-residence UI (Phase 5); schema via `residenceId`         | Admin CRUD campuses + working-campus switcher                          |
-| Auth              | Auth.js credentials + role-gated middleware                    | Simple for Ghana hostel ops; no OAuth dependency                       |
+| Auth              | Auth.js credentials + role-gated Next.js Proxy (`src/proxy.ts`) | Simple for Ghana hostel ops; no OAuth dependency                       |
 | Media / receipts  | **Launch:** data URLs in Postgres (≤1.5MB). **Later:** S3/Blob | Ship without storage vendor; upgrade when volume grows                 |
 
 ---
@@ -204,7 +207,7 @@ Unpaid applications (no deposit) close after abandon window; deposit reservation
 └── lib/                   money, labels, validators (zod)
 ```
 
-**Route protection:** middleware by role. `ADMIN` ⊃ `MANAGER` for residence ops; `ADMIN` alone for CMS structure & user roles.  
+**Route protection:** Next.js Proxy by role (`src/proxy.ts`). `ADMIN` ⊃ `MANAGER` for residence ops; `ADMIN` alone for CMS structure & user roles.  
 **API:** Server Actions + RSC; Route Handlers for upload callbacks, cron, future webhooks.
 
 ---
@@ -228,7 +231,7 @@ Unpaid applications (no deposit) close after abandon window; deposit reservation
 
 - [x] Next.js + Tailwind  
 - [x] Neon Postgres + Drizzle schema, migrate, seed  
-- [x] Auth.js credentials, role middleware  
+- [x] Auth.js credentials, role Proxy  
 - [x] Env template  
 - [x] Seed: 1 residence, ADMIN + MANAGER + RESIDENT, sample types/rooms/beds  
 - [x] Login/logout verified for all three roles; portals open with live DB reads  
@@ -263,6 +266,8 @@ Unpaid applications (no deposit) close after abandon window; deposit reservation
 - [x] Neon + Vercel staging (production secrets / soft launch remaining)  
 - [x] Profile, public site, contact inbox, audit UI, balances/reminders (shipped in `0.4.0`)  
 - [x] Cancel/upgrade, ID card uploads, branding (`0.5.0`)  
+- [x] Portal IA hubs + UI kit + Proxy migration (`0.6.0`)  
+- [x] People CRUD polish, resident edit flows, staff detail actions (`0.7.0`)  
 - [ ] Soft launch UAT → December intake  
 - Deferred: object-storage receipts, broader automated access-control suite  
 
@@ -274,13 +279,16 @@ Unpaid applications (no deposit) close after abandon window; deposit reservation
 - [x] Role rules: manager/admin CRUD staff; only admin assigns `MANAGER`  
 - [x] Seed demo staff user; stop primary-residence-only helpers  
 
-### Phase 6 — Ops polish (partial through `0.5.0`)
+### Phase 6 — Ops polish (through `0.7.0`)
 
 - [x] Deposit reservation + balance tracking + payment reminder email  
 - [x] Admin audit trail UI  
 - [x] Cancel residence / upgrade room  
 - [x] Resident ID card photos  
 - [x] Brand assets in UI + email  
+- [x] Portal hubs (People / Rooms / Payments / Browse) + shared UI kit  
+- [x] Next.js Proxy; manager campus scoping on reviews/overview  
+- [x] Full resident/staff CRUD from People hubs; detail-page edit/delete actions  
 - [ ] Soft-launch UAT / secret hygiene (ROADMAP P1)  
 
 ---
@@ -327,5 +335,5 @@ RETURNING *;
 1. ~~Init Next.js + deps~~ ✅  
 2. ~~`drizzle.config.ts` + full schema~~ ✅  
 3. ~~Migration + seed~~ ✅  
-4. ~~Auth + role middleware~~ ✅  
-5. ~~Admin CMS~~ ✅ → ~~Resident booking~~ ✅ → ~~Manager review~~ ✅ → ~~Hardening~~ ✅ → ~~Campuses & staff~~ ✅ → **UAT / ROADMAP P1+** (`0.5.0` shipped)
+4. ~~Auth + role Proxy~~ ✅  
+5. ~~Admin CMS~~ ✅ → ~~Resident booking~~ ✅ → ~~Manager review~~ ✅ → ~~Hardening~~ ✅ → ~~Campuses & staff~~ ✅ → **UAT / ROADMAP P1+** (`0.7.0` shipped)

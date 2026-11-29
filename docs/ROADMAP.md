@@ -1,7 +1,7 @@
 # Victorious Residence — Post-launch roadmap
 
 Living backlog for work **after** the November launch baseline.  
-Current shipped app version: **`0.5.0`** (Phases 0–5 + cancel/upgrade, ID cards, branding).  
+Current shipped app version: **`0.7.0`** (Phases 0–5 + portal IA hubs, Proxy, campus-scoped manager ops, and People CRUD polish).  
 Local work: Git + Neon **`development`** branches — see [local-development.md](./local-development.md).  
 Schema notes: **ready** = tables/FKs already support it; **partial** = some pieces exist; **new** = needs schema or integrations.
 
@@ -21,7 +21,7 @@ Priorities: **P0** next build · **P1** soon after soft launch · **P2** follow-
 
 **Model:** one org admin → many residences; each residence has its own manager(s) and staff scoped by `residenceId`.
 
-### Also shipped with `0.4.0`–`0.5.0` (beyond original P0)
+### Also shipped with `0.4.0`–`0.7.0` (beyond original P0)
 
 - Public hospitality site + contact / inquiries + Resend
 - Deposit-based bed reservation (≥ GHS 1,000)
@@ -30,6 +30,9 @@ Priorities: **P0** next build · **P1** soon after soft launch · **P2** follow-
 - Cancel residence / upgrade room (resident + staff)
 - Admin audit log UI
 - Brand logos / favicons / email wordmark
+- Portal IA hubs (People / Rooms / Payments / Browse) + shared UI kit
+- Next.js 16 Proxy; manager campus-scoped reviews/overview
+- Full resident/staff CRUD from People hubs + profile-style detail pages
 - App version in portal sidebar footer
 - Git + Neon `development` workflow + `db:sync`
 
@@ -71,7 +74,7 @@ Priorities: **P0** next build · **P1** soon after soft launch · **P2** follow-
 
 ## Execution
 
-1. ~~Implement **P0** as Phase 5~~ ✅ (`0.4.0`) · ops polish in `0.5.0`  
+1. ~~Implement **P0** as Phase 5~~ ✅ (`0.4.0`) · ops polish through `0.7.0`  
 2. Keep **P1** tied to December intake soft launch.  
 3. Pull **P2+** into dated phases only when prioritized with the client.
 

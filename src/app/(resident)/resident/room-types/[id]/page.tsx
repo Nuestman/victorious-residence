@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { SectionCard } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { HoldBedForm } from "@/components/resident/hold-bed-form";
 import { AmenityList } from "@/components/site/amenity-list";
@@ -55,8 +56,11 @@ export default async function RoomTypeBedsPage({
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <Link href="/resident" className="text-sm text-forest">
-        Back to room types
+      <Link
+        href="/resident/browse"
+        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
+      >
+        Back to browse rooms
       </Link>
 
       {images.length > 0 ? <PhotoGallery images={images} /> : null}
@@ -66,27 +70,24 @@ export default async function RoomTypeBedsPage({
       <AmenityList items={summary.amenities ?? []} />
 
       {pendingBooking ? (
-        <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           Finish your current pending booking before applying for another bed.{" "}
           <Link
             href={`/resident/bookings/${pendingBooking.id}`}
-            className="font-medium underline"
+            className="font-medium underline underline-offset-2"
           >
             Open booking
           </Link>
         </div>
       ) : null}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium text-ink">
-          Available beds ({beds.length})
-        </h2>
+      <SectionCard title={`Available beds (${beds.length})`}>
         {beds.length === 0 ? (
-          <p className="text-sm text-ink/70">
+          <p className="text-sm text-ink/65">
             No beds available in this type right now.
           </p>
         ) : (
-          <ul className="divide-y divide-ink/10 rounded-lg border border-ink/10 bg-white">
+          <ul className="divide-y divide-ink/10 overflow-hidden rounded-xl border border-ink/10 bg-white">
             {beds.map((bed) => (
               <li
                 key={bed.bedId}
@@ -96,12 +97,14 @@ export default async function RoomTypeBedsPage({
                   <p className="font-medium text-ink">
                     Room {bed.roomLabel} · Bed {bed.bedLabel}
                   </p>
-                  <p className="text-sm text-ink/60">
+                  <p className="text-sm text-ink/55">
                     {bed.floor != null ? `Floor ${bed.floor}` : "Floor n/a"}
                   </p>
                 </div>
                 {pendingBooking ? (
-                  <span className="text-sm text-ink/60">Application unavailable</span>
+                  <span className="text-sm text-ink/55">
+                    Application unavailable
+                  </span>
                 ) : (
                   <HoldBedForm
                     bedSpaceId={bed.bedId}
@@ -114,7 +117,7 @@ export default async function RoomTypeBedsPage({
             ))}
           </ul>
         )}
-      </section>
+      </SectionCard>
     </PortalShell>
   );
 }

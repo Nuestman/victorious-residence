@@ -45,6 +45,7 @@ export async function getStaffMember(id: string) {
       email: users.email,
       fullName: users.fullName,
       phone: users.phone,
+      avatarUrl: users.avatarUrl,
       role: users.role,
       residenceId: users.residenceId,
       residenceName: residences.name,

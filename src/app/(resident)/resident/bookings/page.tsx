@@ -1,10 +1,21 @@
 import Link from "next/link";
 
+import {
+  PortalTable,
+  SectionCard,
+  StatusPill,
+} from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { requireRole } from "@/server/auth/guards";
 import { getResidentBookings } from "@/server/queries/bookings";
 
 export const instant = false;
+
+const statusTone = {
+  PENDING: "warn",
+  SUCCESS: "ok",
+  FAILED: "danger",
+} as const;
 
 const statusLabel = {
   PENDING: "Pending payment",
@@ -25,46 +36,78 @@ export default async function ResidentBookingsPage() {
       userEmail={session.user.email}
       role={session.user.role}
     >
-
-      {rows.length === 0 ? (
-        <p className="text-sm text-stone-600">
-          No bookings yet.{" "}
-          <Link href="/resident" className="underline">
-            Browse room types
+      <SectionCard
+        title="Booking history"
+        actions={
+          <Link
+            href="/resident/browse"
+            className="rounded-md bg-forest px-4 py-2.5 text-sm font-medium text-cream"
+          >
+            Browse rooms
           </Link>
-          .
-        </p>
-      ) : (
-        <ul className="divide-y divide-stone-200 border border-stone-200">
-          {rows.map((row) => (
-            <li
-              key={row.id}
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-            >
-              <div>
-                <p className="font-medium text-stone-900">
-                  {row.roomTypeName} · {row.roomLabel}-{row.bedLabel}
-                </p>
-                <p className="text-sm text-stone-500">
-                  {statusLabel[row.paymentStatus]} · GHS {row.amount}
-                  {row.paymentStatus === "PENDING" && row.receiptUrl
-                    ? ` · deposit GHS ${row.amountPaid ?? "—"} (reserved)`
-                    : null}
-                  {row.paymentStatus === "PENDING" && !row.receiptUrl
-                    ? ` · deposit due by ${row.expiresAt.toLocaleString()}`
-                    : null}
-                </p>
-              </div>
-              <Link
-                href={`/resident/bookings/${row.id}`}
-                className="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-800"
-              >
-                View
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+        }
+      >
+        <PortalTable
+          rows={rows}
+          rowKey={(row) => row.id}
+          empty="No bookings yet. Browse room types to get started."
+          columns={[
+            {
+              key: "room",
+              header: "Room",
+              cell: (row) => (
+                <div>
+                  <p className="font-medium text-ink">{row.roomTypeName}</p>
+                  <p className="text-xs text-ink/55">
+                    {row.roomLabel}-{row.bedLabel}
+                  </p>
+                </div>
+              ),
+            },
+            {
+              key: "status",
+              header: "Status",
+              cell: (row) => (
+                <StatusPill tone={statusTone[row.paymentStatus]}>
+                  {statusLabel[row.paymentStatus]}
+                </StatusPill>
+              ),
+            },
+            {
+              key: "amount",
+              header: "Amount",
+              cell: (row) => (
+                <div className="tabular-nums">
+                  <p className="text-ink/80">GHS {row.amount}</p>
+                  {row.paymentStatus === "PENDING" && row.receiptUrl ? (
+                    <p className="text-xs text-ink/55">
+                      Deposit GHS {row.amountPaid ?? "—"}
+                    </p>
+                  ) : null}
+                  {row.paymentStatus === "PENDING" && !row.receiptUrl ? (
+                    <p className="text-xs text-amber-800">
+                      Due by {row.expiresAt.toLocaleString()}
+                    </p>
+                  ) : null}
+                </div>
+              ),
+            },
+            {
+              key: "actions",
+              header: "",
+              className: "text-right",
+              cell: (row) => (
+                <Link
+                  href={`/resident/bookings/${row.id}`}
+                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
+                >
+                  View
+                </Link>
+              ),
+            },
+          ]}
+        />
+      </SectionCard>
     </PortalShell>
   );
 }

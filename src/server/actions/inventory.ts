@@ -56,10 +56,12 @@ async function writeAudit(
 
 function revalidateInventoryPaths(roomTypeId?: string) {
   revalidatePath("/admin");
+  revalidatePath("/admin/rooms");
   revalidatePath("/admin/room-types");
   revalidatePath("/admin/provision");
   revalidatePath("/admin/occupancy");
   revalidatePath("/resident");
+  revalidatePath("/resident/browse");
   revalidatePath("/manager");
   revalidatePublicShowcase(roomTypeId);
 }

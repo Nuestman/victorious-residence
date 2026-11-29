@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Keep common utilities available even if only passed via className props. */
+@source inline("h-9 w-9 h-10 w-10 h-12 w-12 h-16 w-16 aspect-square md:grid-cols-3 md:col-span-1 md:col-span-2");
+
 :root {
   --background: #f6f1e8;
   --foreground: #1c1917;

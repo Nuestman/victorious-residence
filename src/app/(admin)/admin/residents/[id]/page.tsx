@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { PortalShell } from "@/components/portal-shell";
 import { ResidentDetail } from "@/components/staff/resident-detail";
+import { listActiveResidences } from "@/server/admin-residence";
 import { requireAdmin } from "@/server/auth/guards";
 import { getUpgradeBedOptions } from "@/server/queries/bookings";
 import { getResidentProfile } from "@/server/queries/residents";
@@ -23,6 +24,7 @@ export default async function AdminResidentDetailPage({
     notFound();
   }
 
+  const residences = await listActiveResidences();
   const upgradeOptions = profile.activeAllocation
     ? await getUpgradeBedOptions(
         profile.activeAllocation.residenceId,
@@ -40,8 +42,9 @@ export default async function AdminResidentDetailPage({
       role={session.user.role}
     >
       <ResidentDetail
-        listHref="/admin/residents"
+        listHref="/admin/people?tab=residents"
         reviewBasePath="/manager/reviews"
+        residences={residences}
         resident={profile.resident}
         activeAllocation={profile.activeAllocation}
         upgradeOptions={upgradeOptions}

@@ -1,0 +1,229 @@
+import Link from "next/link";
+
+import {
+  CreateModal,
+  PortalTable,
+  SectionCard,
+  SegmentedTabs,
+  StatusPill,
+} from "@/components/portal";
+import { PortalShell } from "@/components/portal-shell";
+import { UserAvatar } from "@/components/site/user-avatar";
+import { ResidentForm } from "@/components/staff/resident-form";
+import { StaffForm } from "@/components/staff/staff-form";
+import { listActiveResidences } from "@/server/admin-residence";
+import { requireRole } from "@/server/auth/guards";
+import { rolesAssignableBy } from "@/server/auth/roles";
+import { listResidents } from "@/server/queries/residents";
+import { listStaffDirectory } from "@/server/queries/staff";
+
+export const instant = false;
+
+type PeoplePageProps = {
+  searchParams: Promise<{ tab?: string }>;
+};
+
+export default async function ManagerPeoplePage({
+  searchParams,
+}: PeoplePageProps) {
+  const session = await requireRole("MANAGER", "/manager/people");
+  const params = await searchParams;
+  const tab = params.tab === "staff" ? "staff" : "residents";
+  const residenceId = session.user.residenceId;
+
+  const residences = await listActiveResidences();
+  const campus = residences.filter((row) => row.id === residenceId);
+  const residents = await listResidents(residenceId);
+  const staff = await listStaffDirectory({
+    residenceId,
+    includeManagers: false,
+  });
+  const assignableRoles = rolesAssignableBy(session.user.role);
+
+  return (
+    <PortalShell
+      title="People"
+      description="Residents and staff for your campus."
+      userId={session.user.id}
+      userName={session.user.name}
+      userEmail={session.user.email}
+      role={session.user.role}
+    >
+      {!residenceId ? (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          Your account has no residence assigned. Ask an admin to attach you to
+          a campus before managing people.
+        </p>
+      ) : (
+        <>
+          <SegmentedTabs
+            tabs={[
+              {
+                href: "/manager/people?tab=residents",
+                label: `Residents (${residents.length})`,
+                active: tab === "residents",
+              },
+              {
+                href: "/manager/people?tab=staff",
+                label: `Staff (${staff.length})`,
+                active: tab === "staff",
+              },
+            ]}
+          />
+
+          {tab === "residents" ? (
+            <SectionCard
+              title="Residents"
+              description="Registered applicants on your campus."
+              actions={
+                <CreateModal
+                  label="Add resident"
+                  title="Add resident"
+                  description="Create a resident account for your campus."
+                  size="lg"
+                >
+                  <ResidentForm
+                    mode="create"
+                    residences={campus.length > 0 ? campus : residences}
+                    lockedResidenceId={residenceId}
+                  />
+                </CreateModal>
+              }
+            >
+              <PortalTable
+                rows={residents}
+                rowKey={(row) => row.id}
+                empty="No residents registered yet."
+                columns={[
+                  {
+                    key: "person",
+                    header: "Resident",
+                    cell: (row) => (
+                      <div className="flex min-w-0 items-center gap-3">
+                        <UserAvatar
+                          name={row.fullName}
+                          imageUrl={row.avatarUrl}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-medium text-ink">{row.fullName}</p>
+                          <p className="truncate text-xs text-ink/55">
+                            {row.email}
+                            {row.phone ? ` · ${row.phone}` : ""}
+                          </p>
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "allocation",
+                    header: "Allocation",
+                    cell: (row) =>
+                      row.occupiedBed ? (
+                        <StatusPill tone="ok">{row.occupiedBed}</StatusPill>
+                      ) : (
+                        <StatusPill tone="muted">None</StatusPill>
+                      ),
+                  },
+                  {
+                    key: "bookings",
+                    header: "Bookings",
+                    cell: (row) => (
+                      <span className="text-ink/80">
+                        {row.bookingCount}
+                        {row.pendingCount > 0
+                          ? ` · ${row.pendingCount} pending`
+                          : ""}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "actions",
+                    header: "",
+                    className: "text-right",
+                    cell: (row) => (
+                      <Link
+                        href={`/manager/residents/${row.id}`}
+                        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
+                      >
+                        View
+                      </Link>
+                    ),
+                  },
+                ]}
+              />
+            </SectionCard>
+          ) : (
+            <SectionCard
+              title="Staff directory"
+              description="Janitors, security, and other STAFF for your residence."
+              actions={
+                <CreateModal
+                  label="Add staff"
+                  title="Add staff"
+                  description="Manager role assignment is admin-only."
+                  size="lg"
+                >
+                  <StaffForm
+                    mode="create"
+                    assignableRoles={assignableRoles}
+                    residences={campus.length > 0 ? campus : residences}
+                    lockedResidenceId={residenceId}
+                  />
+                </CreateModal>
+              }
+            >
+              <PortalTable
+                rows={staff}
+                rowKey={(row) => row.id}
+                empty="No staff accounts yet."
+                columns={[
+                  {
+                    key: "person",
+                    header: "Name",
+                    cell: (row) => (
+                      <div className="flex min-w-0 items-center gap-3">
+                        <UserAvatar
+                          name={row.fullName}
+                          imageUrl={row.avatarUrl}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-medium text-ink">{row.fullName}</p>
+                          <p className="truncate text-xs text-ink/55">
+                            {row.email}
+                            {row.phone ? ` · ${row.phone}` : ""}
+                          </p>
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "role",
+                    header: "Role",
+                    cell: (row) => (
+                      <StatusPill tone="muted">{row.role}</StatusPill>
+                    ),
+                  },
+                  {
+                    key: "actions",
+                    header: "",
+                    className: "text-right",
+                    cell: (row) => (
+                      <Link
+                        href={`/manager/staff/${row.id}`}
+                        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
+                      >
+                        View
+                      </Link>
+                    ),
+                  },
+                ]}
+              />
+            </SectionCard>
+          )}
+        </>
+      )}
+    </PortalShell>
+  );
+}

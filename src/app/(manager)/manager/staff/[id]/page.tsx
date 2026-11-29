@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { PortalShell } from "@/components/portal-shell";
-import { StaffForm } from "@/components/staff/staff-form";
+import { StaffDetail } from "@/components/staff/staff-detail";
 import { listActiveResidences } from "@/server/admin-residence";
 import { requireRole } from "@/server/auth/guards";
 import { rolesAssignableBy } from "@/server/auth/roles";
@@ -34,21 +34,19 @@ export default async function ManagerStaffEditPage({ params }: PageProps) {
   return (
     <PortalShell
       title={member.fullName}
-      description="Update STAFF details for your residence."
+      description="Staff profile for your campus."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <div className="max-w-xl">
-        <StaffForm
-          mode="edit"
-          assignableRoles={assignableRoles}
-          residences={campus}
-          lockedResidenceId={session.user.residenceId}
-          member={member}
-        />
-      </div>
+      <StaffDetail
+        listHref="/manager/people?tab=staff"
+        assignableRoles={assignableRoles}
+        residences={campus}
+        lockedResidenceId={session.user.residenceId}
+        member={member}
+      />
     </PortalShell>
   );
 }

@@ -125,7 +125,7 @@ export function UserMenu({
             <UserAvatar
               name={user.name}
               imageUrl={user.imageUrl}
-              className="h-11 w-11 rounded-full"
+              size="md"
             />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{user.name}</p>

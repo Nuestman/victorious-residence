@@ -1,5 +1,6 @@
 import { AuditFilters } from "@/components/admin/audit-filters";
 import { AuditLogList } from "@/components/admin/audit-log-list";
+import { SectionCard } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { requireAdmin } from "@/server/auth/guards";
 import {
@@ -48,20 +49,24 @@ export default async function AdminAuditPage({ searchParams }: AuditPageProps) {
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <AuditFilters
-        q={filters.q}
-        entityType={filters.entityType}
-        action={filters.action}
-        entityTypes={entityTypes}
-        actions={actions}
-      />
-      <AuditLogList
-        rows={rows}
-        total={total}
-        limit={limit}
-        offset={Number.isFinite(offset) && offset > 0 ? offset : 0}
-        filters={filters}
-      />
+      <SectionCard title="Filters">
+        <AuditFilters
+          q={filters.q}
+          entityType={filters.entityType}
+          action={filters.action}
+          entityTypes={entityTypes}
+          actions={actions}
+        />
+      </SectionCard>
+      <SectionCard title="Events">
+        <AuditLogList
+          rows={rows}
+          total={total}
+          limit={limit}
+          offset={Number.isFinite(offset) && offset > 0 ? offset : 0}
+          filters={filters}
+        />
+      </SectionCard>
     </PortalShell>
   );
 }

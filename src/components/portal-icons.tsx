@@ -116,7 +116,7 @@ const iconPaths: Record<PortalIconName, ReactNode> = {
       <path d="M8 15h.01M12 15h.01M16 15h.01" />
     </>
   ),
-  balances: (
+  payments: (
     <>
       <rect x="3" y="4" width="18" height="16" rx="2" />
       <path d="M7 15V9" />
@@ -201,6 +201,20 @@ const iconPaths: Record<PortalIconName, ReactNode> = {
       <path d="M12 5v14M5 12h14" />
     </>
   ),
+  edit: (
+    <>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M3 6h18" />
+      <path d="M8 6V4h8v2" />
+      <path d="M19 6l-1 14H6L5 6" />
+      <path d="M10 11v6M14 11v6" />
+    </>
+  ),
   login: (
     <>
       <path d="M14 17h5a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-5" />
@@ -223,25 +237,32 @@ export function PortalIcon({
 
 export function pageIconForPath(pathname: string): PortalIconName {
   if (pathname.startsWith("/admin/residences")) return "residences";
+  if (pathname.startsWith("/admin/rooms")) return "roomTypes";
   if (pathname.startsWith("/admin/room-types")) return "roomTypes";
   if (pathname.startsWith("/admin/provision")) return "provision";
   if (pathname.startsWith("/admin/occupancy")) return "occupancy";
+  if (pathname.startsWith("/admin/people")) return "residents";
   if (pathname.startsWith("/admin/residents")) return "residents";
-  if (pathname.startsWith("/admin/balances")) return "balances";
+  if (pathname.startsWith("/admin/payments")) return "payments";
+  if (pathname.startsWith("/admin/balances")) return "payments";
   if (pathname.startsWith("/admin/staff")) return "staff";
   if (pathname.startsWith("/admin/inquiries")) return "inquiries";
   if (pathname.startsWith("/admin/audit")) return "audit";
   if (pathname === "/admin") return "overview";
 
   if (pathname.startsWith("/manager/reviews")) return "reviews";
-  if (pathname.startsWith("/manager/balances")) return "balances";
+  if (pathname.startsWith("/manager/payments")) return "payments";
+  if (pathname.startsWith("/manager/balances")) return "payments";
   if (pathname.startsWith("/manager/inquiries")) return "inquiries";
+  if (pathname.startsWith("/manager/people")) return "residents";
   if (pathname.startsWith("/manager/residents")) return "residents";
   if (pathname.startsWith("/manager/staff")) return "staff";
   if (pathname === "/manager") return "overview";
 
   if (pathname.startsWith("/resident/bookings")) return "bookings";
+  if (pathname.startsWith("/resident/browse")) return "browse";
   if (pathname.startsWith("/resident/room-types")) return "roomTypes";
+  if (pathname === "/resident") return "overview";
   if (pathname.startsWith("/resident")) return "browse";
 
   if (pathname.startsWith("/profile")) return "profile";

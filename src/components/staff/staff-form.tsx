@@ -70,48 +70,49 @@ export function StaffForm(props: StaffFormProps) {
       ) : null}
 
       <label className="block space-y-1.5">
-        <span className="text-sm font-medium text-stone-700">Full name</span>
+        <span className="text-sm font-medium text-ink">Full name</span>
         <input
           name="fullName"
           required
           defaultValue={defaults.fullName}
-          className="w-full rounded-md border border-stone-300 px-3 py-2 text-stone-900"
+          className="w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-ink"
         />
       </label>
 
       {props.mode === "create" ? (
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-stone-700">Email</span>
+          <span className="text-sm font-medium text-ink">Email</span>
           <input
             name="email"
             type="email"
             required
             defaultValue={defaults.email}
-            className="w-full rounded-md border border-stone-300 px-3 py-2 text-stone-900"
+            className="w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-ink"
           />
         </label>
       ) : (
-        <p className="text-sm text-stone-600">
-          Email: <span className="font-medium text-stone-900">{props.member.email}</span>
+        <p className="text-sm text-ink/65">
+          Email:{" "}
+          <span className="font-medium text-ink">{props.member.email}</span>
         </p>
       )}
 
       <label className="block space-y-1.5">
-        <span className="text-sm font-medium text-stone-700">Phone</span>
+        <span className="text-sm font-medium text-ink">Phone</span>
         <input
           name="phone"
           defaultValue={defaults.phone ?? ""}
-          className="w-full rounded-md border border-stone-300 px-3 py-2 text-stone-900"
+          className="w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-ink"
         />
       </label>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-stone-700">Role</span>
+          <span className="text-sm font-medium text-ink">Role</span>
           <select
             name="role"
             defaultValue={defaults.role}
-            className="w-full rounded-md border border-stone-300 px-3 py-2 text-stone-900"
+            className="w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-ink"
           >
             {props.assignableRoles.map((role) => (
               <option key={role} value={role}>
@@ -120,7 +121,7 @@ export function StaffForm(props: StaffFormProps) {
             ))}
           </select>
           {!props.assignableRoles.includes("MANAGER") ? (
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-ink/55">
               Only admins can assign the MANAGER role.
             </p>
           ) : null}
@@ -128,12 +129,12 @@ export function StaffForm(props: StaffFormProps) {
 
         {!residenceLocked ? (
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-stone-700">Residence</span>
+            <span className="text-sm font-medium text-ink">Residence</span>
             <select
               name="residenceId"
               required
               defaultValue={defaults.residenceId ?? ""}
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-stone-900"
+              className="w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-ink"
             >
               {props.residences.map((residence) => (
                 <option key={residence.id} value={residence.id}>
@@ -143,14 +144,14 @@ export function StaffForm(props: StaffFormProps) {
             </select>
           </label>
         ) : (
-          <p className="self-end text-sm text-stone-600">
+          <p className="self-end text-sm text-ink/65">
             Residence locked to your campus.
           </p>
         )}
       </div>
 
       <label className="block space-y-1.5">
-        <span className="text-sm font-medium text-stone-700">
+        <span className="text-sm font-medium text-ink">
           {props.mode === "create" ? "Password" : "New password (optional)"}
         </span>
         <input
@@ -159,7 +160,7 @@ export function StaffForm(props: StaffFormProps) {
           required={props.mode === "create"}
           minLength={8}
           autoComplete="new-password"
-          className="w-full rounded-md border border-stone-300 px-3 py-2 text-stone-900"
+          className="w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-ink"
         />
       </label>
 
@@ -168,7 +169,7 @@ export function StaffForm(props: StaffFormProps) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-stone-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-md bg-forest px-4 py-2.5 text-sm font-medium text-cream disabled:opacity-60"
       >
         {pending
           ? "Saving…"

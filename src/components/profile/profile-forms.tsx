@@ -202,7 +202,7 @@ export function ProfileDetailsForm({ user }: { user: ProfileFormUser }) {
   const isResident = user.role === "RESIDENT";
 
   return (
-    <form action={formAction} className="space-y-4" encType="multipart/form-data">
+    <form action={formAction} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1.5 sm:col-span-2">
           <span className="text-sm font-medium text-ink">Full name</span>
@@ -350,7 +350,7 @@ export function ProfileAvatarForm({ user }: { user: ProfileFormUser }) {
           <UserAvatar
             name={user.fullName}
             imageUrl={user.avatarUrl}
-            className="h-16 w-16 rounded-full object-cover"
+            size="xl"
           />
         </button>
         <div className="text-sm text-ink/70">
@@ -390,7 +390,7 @@ export function ProfileAvatarForm({ user }: { user: ProfileFormUser }) {
             <UserAvatar
               name={user.fullName}
               imageUrl={user.avatarUrl}
-              className="h-auto w-full rounded-xl object-contain"
+              fill
             />
           </div>
         </div>

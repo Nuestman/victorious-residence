@@ -11,7 +11,10 @@ function isUserRole(value: unknown): value is UserRole {
   );
 }
 
-/** Edge-safe config used by middleware (no Node-only providers). */
+/**
+ * Lightweight Auth.js config for `src/proxy.ts` (Next.js Proxy).
+ * No Node-only providers here — credentials live in `src/server/auth/index.ts`.
+ */
 export const authConfig = {
   providers: [],
   pages: {

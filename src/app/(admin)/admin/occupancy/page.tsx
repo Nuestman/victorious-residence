@@ -1,5 +1,6 @@
 import { OccupancyBoard } from "@/components/admin/occupancy-board";
 import { ResidenceSwitcher } from "@/components/admin/residence-switcher";
+import { SectionCard } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import {
   listActiveResidences,
@@ -29,15 +30,20 @@ export default async function AdminOccupancyPage() {
     >
       <ResidenceSwitcher residences={residences} selectedId={residenceId} />
       {workingName ? (
-        <p className="text-sm text-stone-600">
-          Showing occupancy for <strong>{workingName}</strong>.
+        <p className="text-sm text-ink/65">
+          Showing occupancy for{" "}
+          <strong className="text-ink">{workingName}</strong>
         </p>
       ) : (
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-ink/65">
           Create or activate a residence to view occupancy.
         </p>
       )}
-      {residenceId ? <OccupancyBoard rooms={rooms} /> : null}
+      {residenceId ? (
+        <SectionCard title="Room matrix">
+          <OccupancyBoard rooms={rooms} />
+        </SectionCard>
+      ) : null}
     </PortalShell>
   );
 }

@@ -182,10 +182,12 @@ const managerBookingSelect = {
   residentName: users.fullName,
   residentEmail: users.email,
   residentPhone: users.phone,
+  residentAvatarUrl: users.avatarUrl,
 };
 
 export async function getManagerReviewQueue(options?: {
   onlyWithProof?: boolean;
+  residenceId?: string | null;
 }) {
   await duringRequest();
   const conditions = [eq(bookings.paymentStatus, "PENDING")];
@@ -193,6 +195,10 @@ export async function getManagerReviewQueue(options?: {
   if (options?.onlyWithProof) {
     conditions.push(isNotNull(bookings.receiptUrl));
     conditions.push(isNotNull(bookings.paymentReference));
+  }
+
+  if (options?.residenceId) {
+    conditions.push(eq(bookings.residenceId, options.residenceId));
   }
 
   return db
@@ -223,8 +229,17 @@ export async function getManagerBooking(bookingId: string) {
   return row ?? null;
 }
 
-export async function getRecentReviewedBookings(limit = 10) {
+export async function getRecentReviewedBookings(
+  limit = 10,
+  residenceId?: string | null,
+) {
   await duringRequest();
+  const conditions = [sql`${bookings.paymentStatus} in ('SUCCESS', 'FAILED')`];
+
+  if (residenceId) {
+    conditions.push(eq(bookings.residenceId, residenceId));
+  }
+
   return db
     .select(managerBookingSelect)
     .from(bookings)
@@ -232,7 +247,7 @@ export async function getRecentReviewedBookings(limit = 10) {
     .innerJoin(rooms, eq(bedSpaces.roomId, rooms.id))
     .innerJoin(roomTypes, eq(rooms.roomTypeId, roomTypes.id))
     .innerJoin(users, eq(bookings.residentId, users.id))
-    .where(sql`${bookings.paymentStatus} in ('SUCCESS', 'FAILED')`)
+    .where(and(...conditions))
     .orderBy(desc(bookings.reviewedAt), desc(bookings.updatedAt))
     .limit(limit);
 }

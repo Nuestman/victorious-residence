@@ -75,14 +75,12 @@ export function AppChrome({
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  const [menuPathname, setMenuPathname] = useState(pathname);
   const [headerHeight, setHeaderHeight] = useState(72);
   const titleIcon = pageIconForPath(pathname);
 
-  if (pathname !== menuPathname) {
-    setMenuPathname(pathname);
+  useEffect(() => {
     setOpen(false);
-  }
+  }, [pathname]);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -171,7 +169,7 @@ export function AppChrome({
                   <UserAvatar
                     name={userName}
                     imageUrl={userImageUrl}
-                    className="h-10 w-10 rounded-full object-cover"
+                    size="md"
                   />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{userName}</p>
@@ -218,16 +216,14 @@ export function AppChrome({
             {children}
           </main>
 
-          <footer className="min-h-14 border-t border-ink/10 bg-white px-4 py-4 text-sm text-ink/70 sm:px-6">
-            <div className="mx-auto flex h-full w-full min-h-[1.25rem] max-w-6xl flex-wrap items-center justify-end gap-2">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 font-medium text-forest"
-              >
-                <PortalIcon name="home" className="h-4 w-4" />
-                Public site
-              </Link>
-            </div>
+          <footer className="flex min-h-14 w-full items-center justify-end border-t border-ink/10 bg-white px-4 py-4 text-sm text-ink/70 sm:px-6">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 font-medium text-forest"
+            >
+              <PortalIcon name="home" className="h-4 w-4" />
+              Public site
+            </Link>
           </footer>
         </div>
       </div>

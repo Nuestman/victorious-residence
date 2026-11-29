@@ -45,12 +45,17 @@ function revalidateBookingPaths(bookingId?: string, residentId?: string) {
   }
   revalidatePath("/manager");
   revalidatePath("/manager/reviews");
+  revalidatePath("/manager/people");
   revalidatePath("/manager/residents");
+  revalidatePath("/manager/payments");
   revalidatePath("/manager/balances");
   revalidatePath("/admin");
   revalidatePath("/admin/occupancy");
+  revalidatePath("/admin/people");
   revalidatePath("/admin/residents");
+  revalidatePath("/admin/payments");
   revalidatePath("/admin/balances");
+  revalidatePath("/resident/browse");
   revalidatePath("/");
 }
 

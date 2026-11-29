@@ -79,6 +79,8 @@ export async function sendPaymentReminderAction(
 
   revalidatePath("/manager/reviews");
   revalidatePath(`/manager/reviews/${booking.id}`);
+  revalidatePath("/manager/payments");
+  revalidatePath("/admin/payments");
   revalidatePath("/manager/balances");
   revalidatePath("/admin/balances");
   revalidatePath(`/manager/residents/${booking.residentId}`);

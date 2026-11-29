@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
 import { ResidenceForm } from "@/components/admin/residence-form";
 import { ShowcaseMediaForm } from "@/components/admin/showcase-media-form";
+import { SectionCard } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { getResidenceById } from "@/server/admin-residence";
 import { requireAdmin } from "@/server/auth/guards";
@@ -46,14 +48,23 @@ export default async function AdminResidenceEditPage({ params }: PageProps) {
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <div className="grid gap-10 lg:grid-cols-2">
-        <div className="max-w-xl">
+      <Link
+        href="/admin/residences"
+        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
+      >
+        Back to residences
+      </Link>
+
+      <div className="grid gap-8 lg:grid-cols-2">
+        <SectionCard title="Campus details">
           <ResidenceForm mode="edit" residence={residence} />
-        </div>
-        <div className="space-y-3">
-          <h2 className="text-lg font-medium text-stone-900">Showcase photos</h2>
+        </SectionCard>
+        <SectionCard
+          title="Showcase photos"
+          description="Gallery and facility images shown on the public site."
+        >
           <ShowcaseMediaForm residenceId={residence.id} rows={media} />
-        </div>
+        </SectionCard>
       </div>
     </PortalShell>
   );

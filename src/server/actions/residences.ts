@@ -51,12 +51,15 @@ async function writeAudit(
 function revalidateResidencePaths() {
   revalidatePath("/admin");
   revalidatePath("/admin/residences");
+  revalidatePath("/admin/rooms");
   revalidatePath("/admin/room-types");
   revalidatePath("/admin/provision");
   revalidatePath("/admin/occupancy");
+  revalidatePath("/admin/people");
   revalidatePath("/admin/staff");
   revalidatePath("/");
   revalidatePath("/resident");
+  revalidatePath("/resident/browse");
   revalidatePublicShowcase();
 }
 

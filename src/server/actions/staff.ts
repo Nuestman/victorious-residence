@@ -3,6 +3,7 @@
 import { hash } from "bcryptjs";
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireRole } from "@/server/auth/guards";
@@ -33,6 +34,10 @@ const updateStaffSchema = z.object({
   password: z.string().min(8).max(100).optional(),
 });
 
+const deleteStaffSchema = z.object({
+  id: z.string().uuid(),
+});
+
 async function writeAudit(
   actorId: string,
   action: string,
@@ -49,6 +54,8 @@ async function writeAudit(
 }
 
 function revalidateStaffPaths() {
+  revalidatePath("/admin/people");
+  revalidatePath("/manager/people");
   revalidatePath("/admin/staff");
   revalidatePath("/manager/staff");
   revalidatePath("/admin");
@@ -245,4 +252,61 @@ export async function updateStaffAction(
   revalidatePath(`/admin/staff/${updated.id}`);
   revalidatePath(`/manager/staff/${updated.id}`);
   return { success: `Updated “${updated.fullName}”.` };
+}
+
+export async function deleteStaffAction(
+  _prev: StaffActionState,
+  formData: FormData,
+): Promise<StaffActionState> {
+  const session = await requireRole("MANAGER");
+  const actorRole = session.user.role;
+
+  const parsed = deleteStaffSchema.safeParse({
+    id: formData.get("id"),
+  });
+
+  if (!parsed.success) {
+    return { error: "Invalid staff member." };
+  }
+
+  if (parsed.data.id === session.user.id) {
+    return { error: "You cannot delete your own account." };
+  }
+
+  const [existing] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.id, parsed.data.id), ne(users.role, "ADMIN")))
+    .limit(1);
+
+  if (!existing || existing.role === "RESIDENT") {
+    return { error: "Staff member not found." };
+  }
+
+  if (actorRole === "MANAGER") {
+    if (existing.role !== "STAFF") {
+      return { error: "Managers can only delete STAFF accounts." };
+    }
+    if (
+      !session.user.residenceId ||
+      existing.residenceId !== session.user.residenceId
+    ) {
+      return { error: "That staff member is outside your residence." };
+    }
+  }
+
+  await writeAudit(session.user.id, "staff.delete", existing.id, {
+    email: existing.email,
+    fullName: existing.fullName,
+    role: existing.role,
+  });
+
+  await db.delete(users).where(eq(users.id, existing.id));
+
+  revalidateStaffPaths();
+  const tab =
+    actorRole === "ADMIN"
+      ? "/admin/people?tab=staff"
+      : "/manager/people?tab=staff";
+  redirect(tab);
 }

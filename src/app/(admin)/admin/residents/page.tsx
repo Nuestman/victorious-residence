@@ -1,28 +1,7 @@
-import { PortalShell } from "@/components/portal-shell";
-import { ResidentsList } from "@/components/staff/residents-list";
-import { requireAdmin } from "@/server/auth/guards";
-import { listResidents } from "@/server/queries/residents";
+import { redirect } from "next/navigation";
 
 export const instant = false;
 
-export default async function AdminResidentsPage() {
-  const session = await requireAdmin("/admin/residents");
-  // Admin sees all residents; managers are residence-scoped on their route.
-  const residents = await listResidents();
-
-  return (
-    <PortalShell
-      title="Residents"
-      description="Registered applicants and their booking activity."
-      userId={session.user.id}
-      userName={session.user.name}
-      userEmail={session.user.email}
-      role={session.user.role}
-    >
-      <p className="text-sm text-stone-500">
-        {residents.length} resident{residents.length === 1 ? "" : "s"}
-      </p>
-      <ResidentsList residents={residents} detailBasePath="/admin/residents" />
-    </PortalShell>
-  );
+export default function AdminResidentsRedirectPage() {
+  redirect("/admin/people?tab=residents");
 }

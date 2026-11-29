@@ -1,6 +1,12 @@
 import Link from "next/link";
 
 import { ResidenceForm } from "@/components/admin/residence-form";
+import {
+  CreateModal,
+  PortalTable,
+  SectionCard,
+  StatusPill,
+} from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { listAllResidences } from "@/server/admin-residence";
 import { requireAdmin } from "@/server/auth/guards";
@@ -14,45 +20,73 @@ export default async function AdminResidencesPage() {
   return (
     <PortalShell
       title="Residences"
-      description="Add and edit campuses. Each residence has its own inventory, managers, and staff."
+      description="Campuses with their own inventory, managers, and staff."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
       role={session.user.role}
     >
-
-      <section className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-3">
-          <h2 className="text-lg font-medium text-stone-900">Create residence</h2>
-          <ResidenceForm mode="create" />
-        </div>
-
-        <div className="space-y-3">
-          <h2 className="text-lg font-medium text-stone-900">All residences</h2>
-          <ul className="divide-y divide-stone-200 border border-stone-200">
-            {residences.map((residence) => (
-              <li
-                key={residence.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
-              >
+      <SectionCard
+        title="All residences"
+        description="Open a campus to edit details and showcase media."
+        actions={
+          <CreateModal
+            label="Add residence"
+            title="Create residence"
+            description="Adds a new campus to the CMS."
+            size="lg"
+          >
+            <ResidenceForm mode="create" />
+          </CreateModal>
+        }
+      >
+        <PortalTable
+          rows={residences}
+          rowKey={(row) => row.id}
+          empty="No residences yet. Add your first campus to continue."
+          columns={[
+            {
+              key: "name",
+              header: "Campus",
+              cell: (row) => (
                 <div>
-                  <p className="font-medium text-stone-900">{residence.name}</p>
-                  <p className="text-sm text-stone-500">
-                    {residence.slug} · {residence.address} ·{" "}
-                    {residence.isActive ? "Active" : "Inactive"}
-                  </p>
+                  <p className="font-medium text-ink">{row.name}</p>
+                  <p className="text-xs text-ink/55">{row.slug}</p>
                 </div>
+              ),
+            },
+            {
+              key: "address",
+              header: "Address",
+              cell: (row) => (
+                <span className="line-clamp-2 text-ink/80">{row.address}</span>
+              ),
+            },
+            {
+              key: "status",
+              header: "Status",
+              cell: (row) => (
+                <StatusPill tone={row.isActive ? "ok" : "muted"}>
+                  {row.isActive ? "Active" : "Inactive"}
+                </StatusPill>
+              ),
+            },
+            {
+              key: "actions",
+              header: "",
+              className: "text-right",
+              cell: (row) => (
                 <Link
-                  href={`/admin/residences/${residence.id}`}
-                  className="text-sm font-medium text-stone-800 underline"
+                  href={`/admin/residences/${row.id}`}
+                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
                 >
                   Edit
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+              ),
+            },
+          ]}
+        />
+      </SectionCard>
     </PortalShell>
   );
 }

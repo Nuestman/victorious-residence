@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PortalTable } from "@/components/portal";
 import { auditActionLabel } from "@/server/audit";
 
 type AuditRow = {
@@ -33,7 +34,7 @@ function metadataPreview(metadata: Record<string, unknown> | null): string {
   }
   try {
     const json = JSON.stringify(metadata);
-    return json.length > 120 ? `${json.slice(0, 117)}…` : json;
+    return json.length > 80 ? `${json.slice(0, 77)}…` : json;
   } catch {
     return "—";
   }
@@ -66,58 +67,82 @@ export function AuditLogList({
   const hasPrev = offset > 0;
   const hasNext = nextOffset < total;
 
-  if (rows.length === 0) {
-    return (
-      <p className="border border-stone-200 px-4 py-6 text-sm text-stone-600">
-        No audit events match these filters.
-      </p>
-    );
-  }
-
   return (
     <div className="space-y-4">
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-ink/55">
         Showing {from}–{to} of {total}
       </p>
-      <ul className="divide-y divide-stone-200 border border-stone-200">
-        {rows.map((row) => (
-          <li key={row.id} className="space-y-1 px-4 py-3 text-sm">
-            <div className="flex flex-wrap items-start justify-between gap-2">
+      <PortalTable
+        rows={rows}
+        rowKey={(row) => row.id}
+        empty="No audit events match these filters."
+        columns={[
+          {
+            key: "event",
+            header: "Event",
+            cell: (row) => (
               <div>
-                <p className="font-medium text-stone-900">
+                <p className="font-medium text-ink">
                   {auditActionLabel(row.action)}
                 </p>
-                <p className="text-stone-500">
+                <p className="font-mono text-xs text-ink/45">{row.action}</p>
+              </div>
+            ),
+          },
+          {
+            key: "actor",
+            header: "Actor",
+            cell: (row) => (
+              <div>
+                <p className="text-ink/80">
                   {row.actorName
                     ? `${row.actorName}${row.actorRole ? ` (${row.actorRole})` : ""}`
                     : "System"}
-                  {row.actorEmail ? ` · ${row.actorEmail}` : ""}
                 </p>
+                {row.actorEmail ? (
+                  <p className="text-xs text-ink/55">{row.actorEmail}</p>
+                ) : null}
               </div>
+            ),
+          },
+          {
+            key: "entity",
+            header: "Entity",
+            cell: (row) => (
+              <div>
+                <p className="text-ink/80">{row.entityType}</p>
+                <code className="text-xs text-ink/45">{row.entityId}</code>
+              </div>
+            ),
+          },
+          {
+            key: "when",
+            header: "When",
+            cell: (row) => (
               <time
-                className="text-stone-500"
+                className="whitespace-nowrap text-ink/70"
                 dateTime={row.createdAt.toISOString()}
               >
                 {row.createdAt.toLocaleString()}
               </time>
-            </div>
-            <p className="text-stone-600">
-              <span className="font-medium">{row.entityType}</span> ·{" "}
-              <code className="text-xs">{row.entityId}</code>
-            </p>
-            <p className="break-all font-mono text-xs text-stone-500">
-              {row.action}
-              {" · "}
-              {metadataPreview(row.metadata)}
-            </p>
-          </li>
-        ))}
-      </ul>
+            ),
+          },
+          {
+            key: "meta",
+            header: "Details",
+            cell: (row) => (
+              <p className="max-w-[14rem] truncate font-mono text-xs text-ink/45">
+                {metadataPreview(row.metadata)}
+              </p>
+            ),
+          },
+        ]}
+      />
       <div className="flex flex-wrap gap-2">
         {hasPrev ? (
           <Link
             href={buildPageHref(filters, prevOffset)}
-            className="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-800"
+            className="rounded-md border border-ink/15 px-3 py-1.5 text-sm font-medium text-ink hover:bg-cream"
           >
             Previous
           </Link>
@@ -125,7 +150,7 @@ export function AuditLogList({
         {hasNext ? (
           <Link
             href={buildPageHref(filters, nextOffset)}
-            className="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-800"
+            className="rounded-md border border-ink/15 px-3 py-1.5 text-sm font-medium text-ink hover:bg-cream"
           >
             Next
           </Link>

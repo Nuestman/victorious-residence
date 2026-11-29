@@ -15,6 +15,11 @@ const protectedMatchers: Array<{ prefix: string; minimumRole: UserRole }> = [
   { prefix: "/profile", minimumRole: "RESIDENT" },
 ];
 
+/**
+ * Next.js 16 Proxy (formerly Middleware).
+ * Default export is supported; Auth.js wraps the request with JWT session.
+ * Proxy runs on the Node.js runtime.
+ */
 export default auth((request) => {
   const { pathname } = request.nextUrl;
   const rule = protectedMatchers.find((entry) =>

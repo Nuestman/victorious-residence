@@ -10,6 +10,8 @@ import {
   getPaymentBalance,
   type BookingClosedReason,
 } from "@/lib/booking";
+import { formatDate } from "@/lib/dates";
+import type { DatePrefs } from "@/lib/settings";
 
 type TransactionRow = {
   id: string;
@@ -33,16 +35,9 @@ type TransactionRow = {
 
 type PaymentsTransactionsTableProps = {
   rows: TransactionRow[];
-  reviewBasePath: string;
+  bookingBasePath: string;
+  datePrefs: DatePrefs;
 };
-
-function formatDate(value: Date) {
-  return value.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 function shortRef(id: string, paymentReference: string | null) {
   if (paymentReference) {
@@ -55,7 +50,8 @@ function shortRef(id: string, paymentReference: string | null) {
 
 export function PaymentsTransactionsTable({
   rows,
-  reviewBasePath,
+  bookingBasePath,
+  datePrefs,
 }: PaymentsTransactionsTableProps) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "PENDING" | "SUCCESS">(
@@ -150,7 +146,7 @@ export function PaymentsTransactionsTable({
                         </div>
                       </div>
                     </td>
-                    <td className="px-2 py-3 text-ink/80">{formatDate(when)}</td>
+                    <td className="px-2 py-3 text-ink/80">{formatDate(when, datePrefs)}</td>
                     <td className="px-2 py-3 text-ink/80">
                       {row.roomTypeName} · {row.roomLabel}-{row.bedLabel}
                     </td>
@@ -177,7 +173,7 @@ export function PaymentsTransactionsTable({
                     <td className="px-2 py-3 text-right">
                       <div className="flex flex-col items-end gap-1">
                         <PortalIconLink
-                          href={`${reviewBasePath}/${row.id}`}
+                          href={`${bookingBasePath}/${row.id}`}
                           label={`Open booking for ${row.residentName}`}
                           icon="view"
                         />

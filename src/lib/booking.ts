@@ -1,6 +1,3 @@
-/** Minimum non-refundable partial payment required before a bed is reserved. */
-export const MIN_RESERVATION_DEPOSIT_GHS = 1000;
-
 export type BookingPaymentStatus = "PENDING" | "SUCCESS" | "FAILED";
 export type BookingClosedReason = "CANCELLED" | "EXPIRED" | "REJECTED";
 
@@ -68,21 +65,15 @@ function inferClosedReasonFromNote(
 }
 
 /**
- * Soft cleanup window for unpaid applications (no bed lock yet).
- * Deposit-backed reservations are not auto-released by this timer.
+ * Deadline for an unpaid application (no bed lock yet), from the admin
+ * "pay deposit within" setting. Deposit-backed reservations never auto-release.
  */
-export function getApplicationAbandonDays(): number {
-  const raw = process.env.BOOKING_APPLICATION_ABANDON_DAYS;
-  const parsed = raw ? Number(raw) : 14;
-  if (!Number.isFinite(parsed) || parsed < 1 || parsed > 90) {
-    return 14;
-  }
-  return parsed;
-}
-
-export function applicationAbandonsAt(from = new Date()): Date {
+export function applicationAbandonsAt(
+  depositWindowDays: number,
+  from = new Date(),
+): Date {
   const expires = new Date(from);
-  expires.setDate(expires.getDate() + getApplicationAbandonDays());
+  expires.setDate(expires.getDate() + depositWindowDays);
   return expires;
 }
 
@@ -112,8 +103,11 @@ export function parseMoneyAmount(raw: string | number): number | null {
   return Math.round(value * 100) / 100;
 }
 
-export function meetsReservationDeposit(amountPaid: number): boolean {
-  return amountPaid >= MIN_RESERVATION_DEPOSIT_GHS;
+export function meetsReservationDeposit(
+  amountPaid: number,
+  minDepositGhs: number,
+): boolean {
+  return amountPaid >= minDepositGhs;
 }
 
 export type PaymentBalance = {
@@ -150,4 +144,37 @@ export function getPaymentBalance(
         : "No payment recorded";
 
   return { full, paid, remaining, coverage, label };
+}
+
+type ApplicationTiming = {
+  paymentStatus: string;
+  receiptUrl: string | null;
+  expiresAt: Date;
+};
+
+export function isPast(date: Date) {
+  return date.getTime() < Date.now();
+}
+
+/** Unpaid application whose deposit window has closed. */
+export function isUnpaidApplicationExpired(booking: ApplicationTiming) {
+  return (
+    booking.paymentStatus === "PENDING" &&
+    !booking.receiptUrl &&
+    isPast(booking.expiresAt)
+  );
+}
+
+/** Unpaid application still inside its deposit window. */
+export function isUnpaidApplicationOpen(booking: ApplicationTiming) {
+  return (
+    booking.paymentStatus === "PENDING" &&
+    !booking.receiptUrl &&
+    !isPast(booking.expiresAt)
+  );
+}
+
+export function floorLabel(floor: number | null) {
+  if (floor === null) return "Floor n/a";
+  return floor === 0 ? "Ground floor" : `Floor ${floor}`;
 }

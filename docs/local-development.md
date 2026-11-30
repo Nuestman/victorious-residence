@@ -49,7 +49,7 @@ npm run db:seed
 npm run db:seed:migrate
 ```
 
-Schema through **`0012_user_house_rules`** is required for resident school fields, house-rules acceptance, and cancelled/expired/rejected labels. If `db:sync` reports pending migrations after pulling `0.8.0+` / `0.9.0`, run it again on this Neon branch before testing profile/people forms or the booking agreement step.
+Schema through **`0014_app_settings`** is required for payment method on bookings and Admin → Settings (dates, deposit, billing, bank/MoMo). Earlier migrations cover universities/campuses (`0009`), tenancy agreement (`0010`), closed reasons (`0011`), and house rules (`0012`). If `db:sync` reports pending migrations after pulling `0.10.0`, run it again on this Neon branch before testing booking flow v2 or Settings.
 
 5. Run the app:
 

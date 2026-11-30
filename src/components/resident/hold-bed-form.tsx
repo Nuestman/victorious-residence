@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import { ActionStatus } from "@/components/admin/action-status";
 import { PortalIcon } from "@/components/portal-icons";
-import { MIN_RESERVATION_DEPOSIT_GHS } from "@/lib/booking";
+import { formatPublicPrice } from "@/lib/booking";
 import {
   holdBedAction,
   type BookingActionState,
@@ -17,6 +17,7 @@ type HoldBedFormProps = {
   roomLabel: string;
   bedLabel: string;
   pricePerBed: string;
+  minDepositGhs: number;
 };
 
 export function HoldBedForm({
@@ -24,6 +25,7 @@ export function HoldBedForm({
   roomLabel,
   bedLabel,
   pricePerBed,
+  minDepositGhs,
 }: HoldBedFormProps) {
   const [state, formAction, pending] = useActionState(holdBedAction, initialState);
 
@@ -39,8 +41,8 @@ export function HoldBedForm({
         {pending ? "Starting…" : `Apply for ${roomLabel}-${bedLabel}`}
       </button>
       <span className="text-sm text-stone-500">
-        GHS {pricePerBed} · reserve with GHS{" "}
-        {MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}+ deposit
+        GHS {pricePerBed} · reserve with {formatPublicPrice(minDepositGhs)}+
+        deposit
       </span>
       <ActionStatus error={state.error} success={state.success} />
     </form>

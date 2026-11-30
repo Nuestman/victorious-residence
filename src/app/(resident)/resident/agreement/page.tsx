@@ -4,6 +4,7 @@ import { SectionCard, StatusPill } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { HouseRulesForm } from "@/components/resident/house-rules-form";
 import { TenancyAgreementDocument } from "@/components/resident/tenancy-agreement-document";
+import { formatDateTime } from "@/lib/dates";
 import {
   hasAcceptedCurrentAgreement,
   TENANCY_AGREEMENT_VERSION,
@@ -11,11 +12,13 @@ import {
 import { requireRole } from "@/server/auth/guards";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
 export default async function ResidentAgreementPage() {
   const session = await requireRole("RESIDENT", "/resident/agreement");
+  const settings = await getAppSettings();
 
   const [user] = await db
     .select({
@@ -53,7 +56,7 @@ export default async function ResidentAgreementPage() {
             <StatusPill tone="ok">Accepted</StatusPill>
             <p className="text-sm text-ink/70">
               {user?.houseRulesAcceptedAt
-                ? user.houseRulesAcceptedAt.toLocaleString()
+                ? formatDateTime(user.houseRulesAcceptedAt, settings)
                 : "—"}
               {user?.houseRulesVersion
                 ? ` · version ${user.houseRulesVersion}`

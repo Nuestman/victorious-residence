@@ -5,6 +5,7 @@ import { duringRequest } from "@/server/db/request";
 import {
   bedSpaces,
   bookings,
+  residences,
   roomTypes,
   rooms,
   users,
@@ -104,6 +105,7 @@ export async function getBookingForResident(
       paymentStatus: bookings.paymentStatus,
       paymentReference: bookings.paymentReference,
       receiptUrl: bookings.receiptUrl,
+      paymentMethod: bookings.paymentMethod,
       agreementAcceptedAt: bookings.agreementAcceptedAt,
       agreementVersion: bookings.agreementVersion,
       closedReason: bookings.closedReason,
@@ -117,14 +119,19 @@ export async function getBookingForResident(
       bedLabel: bedSpaces.label,
       bedStatus: bedSpaces.status,
       roomLabel: rooms.label,
+      floor: rooms.floor,
       roomTypeId: roomTypes.id,
       roomTypeName: roomTypes.name,
       pricePerBed: roomTypes.pricePerBed,
+      capacity: roomTypes.capacity,
+      amenities: roomTypes.amenities,
+      residenceName: residences.name,
     })
     .from(bookings)
     .innerJoin(bedSpaces, eq(bookings.bedSpaceId, bedSpaces.id))
     .innerJoin(rooms, eq(bedSpaces.roomId, rooms.id))
     .innerJoin(roomTypes, eq(rooms.roomTypeId, roomTypes.id))
+    .innerJoin(residences, eq(bookings.residenceId, residences.id))
     .where(
       and(eq(bookings.id, bookingId), eq(bookings.residentId, residentId)),
     )
@@ -223,6 +230,27 @@ export async function getManagerReviewQueue(options?: {
     .orderBy(
       sql`case when ${bookings.receiptUrl} is null then 1 else 0 end`,
       asc(bookings.expiresAt),
+    );
+}
+
+/** All bookings for a hostel (admin/manager Bookings pages). */
+export async function listStaffBookings(residenceId: string) {
+  await duringRequest();
+  return db
+    .select(managerBookingSelect)
+    .from(bookings)
+    .innerJoin(bedSpaces, eq(bookings.bedSpaceId, bedSpaces.id))
+    .innerJoin(rooms, eq(bedSpaces.roomId, rooms.id))
+    .innerJoin(roomTypes, eq(rooms.roomTypeId, roomTypes.id))
+    .innerJoin(users, eq(bookings.residentId, users.id))
+    .where(eq(bookings.residenceId, residenceId))
+    .orderBy(
+      sql`case
+        when ${bookings.paymentStatus} = 'PENDING' and ${bookings.receiptUrl} is not null then 0
+        when ${bookings.paymentStatus} = 'PENDING' then 1
+        else 2
+      end`,
+      desc(bookings.createdAt),
     );
 }
 

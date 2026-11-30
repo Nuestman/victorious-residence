@@ -7,6 +7,11 @@ import { PortalShell } from "@/components/portal-shell";
 import { TenancyAgreementDocument } from "@/components/resident/tenancy-agreement-document";
 import { TenancyAgreementForm } from "@/components/resident/tenancy-agreement-form";
 import {
+  isUnpaidApplicationExpired,
+  isUnpaidApplicationOpen,
+} from "@/lib/booking";
+import { formatDateTime } from "@/lib/dates";
+import {
   hasAcceptedCurrentAgreement,
   TENANCY_AGREEMENT_VERSION,
 } from "@/lib/tenancy-agreement";
@@ -15,6 +20,7 @@ import { requireRole } from "@/server/auth/guards";
 import { db } from "@/server/db";
 import { bookings, users } from "@/server/db/schema";
 import { getBookingForResident } from "@/server/queries/bookings";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -30,17 +36,14 @@ export default async function TenancyAgreementPage({
     "RESIDENT",
     `/resident/bookings/${id}/agreement`,
   );
+  const settings = await getAppSettings();
 
   let booking = await getBookingForResident(id, session.user.id);
   if (!booking) {
     notFound();
   }
 
-  if (
-    booking.paymentStatus === "PENDING" &&
-    !booking.receiptUrl &&
-    booking.expiresAt.getTime() < Date.now()
-  ) {
+  if (isUnpaidApplicationExpired(booking)) {
     await expireBookingById(booking.id, "booking.expire_on_agreement_view");
     booking = await getBookingForResident(id, session.user.id);
     if (!booking) {
@@ -48,17 +51,13 @@ export default async function TenancyAgreementPage({
     }
   }
 
-  let accepted = hasAcceptedCurrentAgreement({
+  const accepted = hasAcceptedCurrentAgreement({
     agreementAcceptedAt: booking.agreementAcceptedAt,
     agreementVersion: booking.agreementVersion,
   });
+  const applicationOpen = isUnpaidApplicationOpen(booking);
 
-  if (
-    !accepted &&
-    booking.paymentStatus === "PENDING" &&
-    !booking.receiptUrl &&
-    booking.expiresAt.getTime() >= Date.now()
-  ) {
+  if (!accepted && applicationOpen) {
     const [resident] = await db
       .select({
         houseRulesAcceptedAt: users.houseRulesAcceptedAt,
@@ -85,11 +84,7 @@ export default async function TenancyAgreementPage({
     }
   }
 
-  const canAccept =
-    booking.paymentStatus === "PENDING" &&
-    !booking.receiptUrl &&
-    booking.expiresAt.getTime() >= Date.now() &&
-    !accepted;
+  const canAccept = applicationOpen && !accepted;
 
   if (accepted && booking.paymentStatus === "PENDING" && !booking.receiptUrl) {
     redirect(`/resident/bookings/${booking.id}`);
@@ -124,7 +119,7 @@ export default async function TenancyAgreementPage({
               <p>
                 Accepted
                 {booking.agreementAcceptedAt
-                  ? ` on ${booking.agreementAcceptedAt.toLocaleString()}`
+                  ? ` on ${formatDateTime(booking.agreementAcceptedAt, settings)}`
                   : ""}
                 {booking.agreementVersion
                   ? ` (version ${booking.agreementVersion})`

@@ -12,9 +12,12 @@ import { PortalShell } from "@/components/portal-shell";
 import { PaymentProofForm } from "@/components/resident/payment-proof-form";
 import {
   getBookingStatusDisplay,
-  MIN_RESERVATION_DEPOSIT_GHS,
+  isUnpaidApplicationExpired,
+  formatPublicPrice,
+  isUnpaidApplicationOpen,
   parseMoneyAmount,
 } from "@/lib/booking";
+import { formatDateTime } from "@/lib/dates";
 import { hasAcceptedCurrentAgreement } from "@/lib/tenancy-agreement";
 import { expireBookingById } from "@/server/actions/bookings";
 import { requireRole } from "@/server/auth/guards";
@@ -24,6 +27,7 @@ import {
   getBookingForResident,
   getUpgradeBedOptions,
 } from "@/server/queries/bookings";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -36,17 +40,15 @@ export default async function BookingDetailPage({
 }: BookingDetailPageProps) {
   const { id } = await params;
   const session = await requireRole("RESIDENT", `/resident/bookings/${id}`);
+  const settings = await getAppSettings();
+  const minDeposit = formatPublicPrice(settings.minDepositGhs);
 
   let booking = await getBookingForResident(id, session.user.id);
   if (!booking) {
     notFound();
   }
 
-  if (
-    booking.paymentStatus === "PENDING" &&
-    !booking.receiptUrl &&
-    booking.expiresAt.getTime() < Date.now()
-  ) {
+  if (isUnpaidApplicationExpired(booking)) {
     await expireBookingById(booking.id, "booking.expire_on_view");
     booking = await getBookingForResident(id, session.user.id);
     if (!booking) {
@@ -54,10 +56,7 @@ export default async function BookingDetailPage({
     }
   }
 
-  const canSubmitProof =
-    booking.paymentStatus === "PENDING" &&
-    !booking.receiptUrl &&
-    booking.expiresAt.getTime() >= Date.now();
+  const canSubmitProof = isUnpaidApplicationOpen(booking);
 
   const [resident] = await db
     .select({
@@ -124,7 +123,7 @@ export default async function BookingDetailPage({
               value:
                 reserved || booking.paymentStatus === "SUCCESS"
                   ? "Reserved (deposit on file)"
-                  : `Not reserved until GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}+ deposit`,
+                  : `Not reserved until ${minDeposit}+ deposit`,
             },
             {
               label: "Tenancy agreement",
@@ -134,10 +133,11 @@ export default async function BookingDetailPage({
                       booking.agreementAcceptedAt ??
                       resident?.houseRulesAcceptedAt
                     )
-                      ? ` ${(
+                      ? ` ${formatDateTime(
                           booking.agreementAcceptedAt ??
-                          resident!.houseRulesAcceptedAt!
-                        ).toLocaleString()}`
+                            resident!.houseRulesAcceptedAt!,
+                          settings,
+                        )}`
                       : ""
                   }${
                     (
@@ -155,8 +155,8 @@ export default async function BookingDetailPage({
             {
               label: reserved ? "Application started" : "Apply by",
               value: reserved
-                ? booking.createdAt.toLocaleString()
-                : booking.expiresAt.toLocaleString(),
+                ? formatDateTime(booking.createdAt, settings)
+                : formatDateTime(booking.expiresAt, settings),
             },
             ...(booking.amountPaid
               ? [
@@ -231,12 +231,13 @@ export default async function BookingDetailPage({
       {canSubmitProof && agreementAccepted ? (
         <SectionCard
           title="Pay deposit to reserve"
-          description={`Pay at least GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")} by MoMo or bank transfer (non-refundable), or pay the full bed price. The bed is only reserved after you submit this proof. Full price is GHS ${booking.amount}.`}
+          description={`Pay at least ${minDeposit} by MoMo or bank transfer (non-refundable), or pay the full bed price. The bed is only reserved after you submit this proof. Full price is GHS ${booking.amount}.`}
         >
           <div className="max-w-lg rounded-xl border border-forest/20 bg-cream/60 p-5">
             <PaymentProofForm
               bookingId={booking.id}
               fullAmount={booking.amount}
+              minDepositGhs={settings.minDepositGhs}
             />
           </div>
         </SectionCard>

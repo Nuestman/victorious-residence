@@ -341,6 +341,8 @@ export const bookings = pgTable(
       .notNull()
       .default("PENDING"),
     receiptUrl: text("receipt_url"),
+    /** Off-system method the resident used (v2 booking flow). Null for v1 bookings. */
+    paymentMethod: text("payment_method"),
     /** When the resident accepted the current tenancy agreement (required before deposit). */
     agreementAcceptedAt: timestamp("agreement_accepted_at", {
       withTimezone: true,
@@ -630,6 +632,38 @@ export type ResidenceMediaKind =
   (typeof residenceMediaKindEnum.enumValues)[number];
 export type ContactInquiryStatus =
   (typeof contactInquiryStatusEnum.enumValues)[number];
+
+/** Single-row (`id = 'global'`) operational settings managed from /admin/settings. */
+export const appSettings = pgTable("app_settings", {
+  id: text("id").primaryKey().default("global"),
+  dateFormat: text("date_format").notNull().default("DD/MM/YYYY"),
+  timeFormat: text("time_format").notNull().default("12h"),
+  minDepositGhs: numeric("min_deposit_ghs", { precision: 10, scale: 2 })
+    .notNull()
+    .default("1000"),
+  depositWindowDays: integer("deposit_window_days").notNull().default(14),
+  billingPeriod: text("billing_period").notNull().default("ACADEMIC_YEAR"),
+  academicYearLabel: text("academic_year_label"),
+  bankAccountName: text("bank_account_name")
+    .notNull()
+    .default("Nkunim Enterprise"),
+  bankAccountNumber: text("bank_account_number")
+    .notNull()
+    .default("6042000165319701"),
+  bankBranch: text("bank_branch").notNull().default("ADB, Obuasi"),
+  momoMtnNumber: text("momo_mtn_number").notNull().default("0248623408"),
+  momoTelecelNumber: text("momo_telecel_number")
+    .notNull()
+    .default("0500389203"),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedById: uuid("updated_by_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
+});
+
+export type AppSettingsRow = typeof appSettings.$inferSelect;
 
 /** Tracks applied data/seed migrations (separate from Drizzle schema migrations). */
 export const seedMigrations = pgTable("seed_migrations", {

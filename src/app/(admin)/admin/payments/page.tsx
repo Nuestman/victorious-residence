@@ -23,12 +23,13 @@ export default async function AdminPaymentsPage() {
       role={session.user.role}
     >
       <PaymentsDashboard
-        reviewBasePath="/admin/reviews"
+        bookingBasePath="/admin/bookings"
         stats={dashboard.stats}
         weeklyCollections={dashboard.weeklyCollections}
         outstandingPreview={dashboard.outstandingPreview}
         outstanding={dashboard.outstanding}
         recentTransactions={dashboard.recentTransactions}
+        datePrefs={dashboard.datePrefs}
       />
     </PortalShell>
   );

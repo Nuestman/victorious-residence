@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { PortalTable } from "@/components/portal";
+import { formatDateTime } from "@/lib/dates";
+import type { DatePrefs } from "@/lib/settings";
 import { auditActionLabel } from "@/server/audit";
 
 type AuditRow = {
@@ -26,6 +28,7 @@ type AuditLogListProps = {
     entityType?: string;
     action?: string;
   };
+  datePrefs: DatePrefs;
 };
 
 function metadataPreview(metadata: Record<string, unknown> | null): string {
@@ -59,6 +62,7 @@ export function AuditLogList({
   limit,
   offset,
   filters,
+  datePrefs,
 }: AuditLogListProps) {
   const from = total === 0 ? 0 : offset + 1;
   const to = Math.min(offset + limit, total);
@@ -123,7 +127,7 @@ export function AuditLogList({
                 className="whitespace-nowrap text-ink/70"
                 dateTime={row.createdAt.toISOString()}
               >
-                {row.createdAt.toLocaleString()}
+                {formatDateTime(row.createdAt, datePrefs)}
               </time>
             ),
           },

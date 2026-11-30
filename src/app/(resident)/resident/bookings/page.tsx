@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BookingFilters } from "@/components/booking/booking-filters";
 import {
   PortalIconLink,
   PortalTable,
@@ -8,14 +9,33 @@ import {
 } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { getBookingStatusDisplay } from "@/lib/booking";
+import {
+  filterBookings,
+  parseBookingStatusFilter,
+} from "@/lib/booking-filters";
+import { formatDateTime } from "@/lib/dates";
 import { requireRole } from "@/server/auth/guards";
 import { getResidentBookings } from "@/server/queries/bookings";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
-export default async function ResidentBookingsPage() {
+type BookingsPageProps = {
+  searchParams: Promise<{ q?: string; status?: string }>;
+};
+
+export default async function ResidentBookingsPage({
+  searchParams,
+}: BookingsPageProps) {
   const session = await requireRole("RESIDENT", "/resident/bookings");
-  const rows = await getResidentBookings(session.user.id);
+  const params = await searchParams;
+  const q = params.q?.trim() ?? "";
+  const status = parseBookingStatusFilter(params.status);
+  const [allRows, settings] = await Promise.all([
+    getResidentBookings(session.user.id),
+    getAppSettings(),
+  ]);
+  const rows = filterBookings(allRows, { q, status });
 
   return (
     <PortalShell
@@ -26,8 +46,20 @@ export default async function ResidentBookingsPage() {
       userEmail={session.user.email}
       role={session.user.role}
     >
+      <BookingFilters
+        basePath="/resident/bookings"
+        q={q}
+        status={status}
+        searchPlaceholder="Room type, room, or reference…"
+      />
+
       <SectionCard
         title="Booking history"
+        description={
+          rows.length === allRows.length
+            ? undefined
+            : `${rows.length} of ${allRows.length} bookings`
+        }
         actions={
           <Link
             href="/resident/browse"
@@ -40,7 +72,11 @@ export default async function ResidentBookingsPage() {
         <PortalTable
           rows={rows}
           rowKey={(row) => row.id}
-          empty="No bookings yet. Browse room types to get started."
+          empty={
+            allRows.length === 0
+              ? "No bookings yet. Browse room types to get started."
+              : "No bookings match these filters."
+          }
           columns={[
             {
               key: "room",
@@ -58,14 +94,14 @@ export default async function ResidentBookingsPage() {
               key: "status",
               header: "Status",
               cell: (row) => {
-                const status = getBookingStatusDisplay({
+                const display = getBookingStatusDisplay({
                   paymentStatus: row.paymentStatus,
                   closedReason: row.closedReason,
                   reviewNote: row.reviewNote,
                   hasDepositProof: Boolean(row.receiptUrl),
                 });
                 return (
-                  <StatusPill tone={status.tone}>{status.label}</StatusPill>
+                  <StatusPill tone={display.tone}>{display.label}</StatusPill>
                 );
               },
             },
@@ -82,7 +118,7 @@ export default async function ResidentBookingsPage() {
                   ) : null}
                   {row.paymentStatus === "PENDING" && !row.receiptUrl ? (
                     <p className="text-xs text-amber-800">
-                      Due by {row.expiresAt.toLocaleString()}
+                      Due by {formatDateTime(row.expiresAt, settings)}
                     </p>
                   ) : null}
                 </div>

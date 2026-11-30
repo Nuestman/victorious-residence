@@ -16,6 +16,11 @@ export type PortalIconName =
   | "agreement"
   | "payments"
   | "audit"
+  | "settings"
+  | "notifications"
+  | "tickets"
+  | "maintenance"
+  | "help"
   | "home"
   | "portal"
   | "signOut"
@@ -36,6 +41,8 @@ export type PortalLink = {
   href: string;
   label: string;
   icon: PortalIconName;
+  /** Placeholder route — feature not built yet. */
+  comingSoon?: boolean;
 };
 
 const adminLinks: PortalLink[] = [
@@ -43,28 +50,62 @@ const adminLinks: PortalLink[] = [
   { href: "/admin/residences", label: "Residences", icon: "residences" },
   { href: "/admin/rooms", label: "Rooms", icon: "roomTypes" },
   { href: "/admin/people", label: "People", icon: "residents" },
-  { href: "/admin/reviews", label: "Review queue", icon: "reviews" },
+  { href: "/admin/bookings", label: "Bookings", icon: "bookings" },
   { href: "/admin/payments", label: "Payments", icon: "payments" },
   { href: "/admin/inquiries", label: "Messages", icon: "inquiries" },
-  { href: "/admin/audit", label: "Audit log", icon: "audit" },
-  { href: "/profile", label: "Profile", icon: "profile" },
+  {
+    href: "/admin/maintenance",
+    label: "Maintenance",
+    icon: "maintenance",
+    comingSoon: true,
+  },
+  {
+    href: "/admin/notifications",
+    label: "Notifications",
+    icon: "notifications",
+    comingSoon: true,
+  },
+  { href: "/admin/audit", label: "Audit Log", icon: "audit" },
 ];
 
 const managerLinks: PortalLink[] = [
   { href: "/manager", label: "Overview", icon: "overview" },
-  { href: "/manager/reviews", label: "Review queue", icon: "reviews" },
+  { href: "/manager/bookings", label: "Bookings", icon: "bookings" },
   { href: "/manager/payments", label: "Payments", icon: "payments" },
   { href: "/manager/inquiries", label: "Messages", icon: "inquiries" },
   { href: "/manager/people", label: "People", icon: "residents" },
-  { href: "/profile", label: "Profile", icon: "profile" },
+  {
+    href: "/manager/maintenance",
+    label: "Maintenance",
+    icon: "maintenance",
+    comingSoon: true,
+  },
+  {
+    href: "/manager/notifications",
+    label: "Notifications",
+    icon: "notifications",
+    comingSoon: true,
+  },
 ];
 
 const residentLinks: PortalLink[] = [
   { href: "/resident", label: "Overview", icon: "overview" },
-  { href: "/resident/browse", label: "Browse rooms", icon: "browse" },
-  { href: "/resident/bookings", label: "My bookings", icon: "bookings" },
-  { href: "/resident/agreement", label: "House rules", icon: "agreement" },
-  { href: "/profile", label: "Profile", icon: "profile" },
+  { href: "/resident/browse", label: "Browse Rooms", icon: "browse" },
+  { href: "/resident/book", label: "Book a Room", icon: "plus" },
+  { href: "/resident/bookings", label: "My Bookings", icon: "bookings" },
+  {
+    href: "/resident/tickets",
+    label: "Support Tickets",
+    icon: "tickets",
+    comingSoon: true,
+  },
+  {
+    href: "/resident/notifications",
+    label: "Notifications",
+    icon: "notifications",
+    comingSoon: true,
+  },
+  { href: "/resident/agreement", label: "House Rules", icon: "agreement" },
 ];
 
 const staffLinks: PortalLink[] = [
@@ -88,6 +129,88 @@ export function portalLinksForRole(role: UserRole): PortalLink[] {
   }
 }
 
+/** Help Center — rendered above the sidebar footer, not in the main nav list. */
+export function portalHelpLink(role: UserRole): PortalLink | null {
+  switch (role) {
+    case "ADMIN":
+      return {
+        href: "/admin/help",
+        label: "Help Center",
+        icon: "help",
+        comingSoon: true,
+      };
+    case "MANAGER":
+      return {
+        href: "/manager/help",
+        label: "Help Center",
+        icon: "help",
+        comingSoon: true,
+      };
+    case "RESIDENT":
+      return {
+        href: "/resident/help",
+        label: "Help Center",
+        icon: "help",
+        comingSoon: true,
+      };
+    case "STAFF":
+      return null;
+    default: {
+      const _exhaustive: never = role;
+      return _exhaustive;
+    }
+  }
+}
+
+/** Settings — admin only; shown in user badge and sidebar footer. */
+export function portalSettingsLink(role: UserRole): PortalLink | null {
+  switch (role) {
+    case "ADMIN":
+      return { href: "/admin/settings", label: "Settings", icon: "settings" };
+    case "MANAGER":
+    case "RESIDENT":
+    case "STAFF":
+      return null;
+    default: {
+      const _exhaustive: never = role;
+      return _exhaustive;
+    }
+  }
+}
+
+/** Notifications — user badge + sidebar (coming soon). */
+export function portalNotificationsLink(role: UserRole): PortalLink | null {
+  switch (role) {
+    case "ADMIN":
+      return {
+        href: "/admin/notifications",
+        label: "Notifications",
+        icon: "notifications",
+        comingSoon: true,
+      };
+    case "MANAGER":
+      return {
+        href: "/manager/notifications",
+        label: "Notifications",
+        icon: "notifications",
+        comingSoon: true,
+      };
+    case "RESIDENT":
+      return {
+        href: "/resident/notifications",
+        label: "Notifications",
+        icon: "notifications",
+        comingSoon: true,
+      };
+    case "STAFF":
+      return null;
+    default: {
+      const _exhaustive: never = role;
+      return _exhaustive;
+    }
+  }
+}
+
 function matchesBranch(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -101,6 +224,7 @@ export function isPortalLinkActive(pathname: string, href: string): boolean {
     return (
       matchesBranch(pathname, "/admin/people") ||
       matchesBranch(pathname, "/admin/staff") ||
+      matchesBranch(pathname, "/admin/admins") ||
       matchesBranch(pathname, "/admin/residents")
     );
   }

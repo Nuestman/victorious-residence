@@ -1,3 +1,4 @@
+export { ComingSoon } from "./coming-soon";
 export { CreateModal } from "./create-modal";
 export { DashboardStats, type DashboardStat } from "./dashboard-stats";
 export { DetailGrid, type DetailField } from "./detail-grid";

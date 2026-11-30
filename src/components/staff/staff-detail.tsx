@@ -2,6 +2,8 @@ import { CreateModal, SectionCard, StatusPill } from "@/components/portal";
 import { UserAvatar } from "@/components/site/user-avatar";
 import { DeletePersonButton } from "@/components/staff/delete-person-button";
 import { StaffForm } from "@/components/staff/staff-form";
+import { formatDateTime } from "@/lib/dates";
+import type { DatePrefs } from "@/lib/settings";
 import type { UserRole } from "@/server/db/schema";
 
 type ResidenceOption = { id: string; name: string };
@@ -21,6 +23,7 @@ type StaffDetailProps = {
     residenceName: string | null;
     createdAt: Date;
   };
+  datePrefs: DatePrefs;
 };
 
 export function StaffDetail({
@@ -28,6 +31,7 @@ export function StaffDetail({
   residences,
   lockedResidenceId,
   member,
+  datePrefs,
 }: StaffDetailProps) {
   return (
     <div className="space-y-8">
@@ -101,7 +105,7 @@ export function StaffDetail({
                   Registered
                 </dt>
                 <dd className="font-medium text-ink">
-                  {member.createdAt.toLocaleString()}
+                  {formatDateTime(member.createdAt, datePrefs)}
                 </dd>
               </div>
             </dl>

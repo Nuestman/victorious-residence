@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const palettes = [
   { bg: "#1f3d32", shirt: "#8c6a3d", skin: "#e8c4a2" },
@@ -53,13 +53,15 @@ export function UserAvatar({
   fill?: boolean | "contain" | "cover";
 }) {
   const fallback = userAvatarSrc(name);
-  const [src, setSrc] = useState(imageUrl || fallback);
+  const preferred = imageUrl || fallback;
+  const [src, setSrc] = useState(preferred);
+  const [srcFor, setSrcFor] = useState(preferred);
+  if (srcFor !== preferred) {
+    setSrcFor(preferred);
+    setSrc(preferred);
+  }
   const px = sizePx[size];
   const fillMode = fill === true ? "contain" : fill;
-
-  useEffect(() => {
-    setSrc(imageUrl || fallback);
-  }, [imageUrl, fallback]);
 
   if (fillMode === "cover") {
     return (

@@ -8,6 +8,30 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "2mb",
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/admin/reviews",
+        destination: "/admin/bookings",
+        permanent: true,
+      },
+      {
+        source: "/admin/reviews/:id",
+        destination: "/admin/bookings/:id",
+        permanent: true,
+      },
+      {
+        source: "/manager/reviews",
+        destination: "/manager/bookings",
+        permanent: true,
+      },
+      {
+        source: "/manager/reviews/:id",
+        destination: "/manager/bookings/:id",
+        permanent: true,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

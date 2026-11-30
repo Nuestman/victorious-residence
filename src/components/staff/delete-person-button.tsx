@@ -1,10 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 
 import { ActionStatus } from "@/components/admin/action-status";
 import { PortalModal } from "@/components/portal";
 import { PortalIcon } from "@/components/portal-icons";
+import {
+  deleteAdminAction,
+  type AdminActionState,
+} from "@/server/actions/admins";
 import {
   deleteResidentAction,
   type ResidentActionState,
@@ -15,12 +19,43 @@ import {
 } from "@/server/actions/staff";
 
 type DeletePersonButtonProps = {
-  kind: "resident" | "staff";
+  kind: "resident" | "staff" | "admin";
   id: string;
   name: string;
 };
 
-const initialState: StaffActionState & ResidentActionState = {};
+const initialState: StaffActionState & ResidentActionState & AdminActionState =
+  {};
+
+function deleteActionForKind(kind: DeletePersonButtonProps["kind"]) {
+  switch (kind) {
+    case "resident":
+      return deleteResidentAction;
+    case "staff":
+      return deleteStaffAction;
+    case "admin":
+      return deleteAdminAction;
+    default: {
+      const _exhaustive: never = kind;
+      return _exhaustive;
+    }
+  }
+}
+
+function deleteTitle(kind: DeletePersonButtonProps["kind"]) {
+  switch (kind) {
+    case "resident":
+      return "Delete resident";
+    case "staff":
+      return "Delete staff";
+    case "admin":
+      return "Delete admin";
+    default: {
+      const _exhaustive: never = kind;
+      return _exhaustive;
+    }
+  }
+}
 
 export function DeletePersonButton({
   kind,
@@ -28,14 +63,20 @@ export function DeletePersonButton({
   name,
 }: DeletePersonButtonProps) {
   const [open, setOpen] = useState(false);
-  const action = kind === "resident" ? deleteResidentAction : deleteStaffAction;
-  const [state, formAction, pending] = useActionState(action, initialState);
-
-  useEffect(() => {
-    if (state.error) {
-      setOpen(true);
-    }
-  }, [state.error]);
+  const action = deleteActionForKind(kind);
+  const [state, formAction, pending] = useActionState(
+    async (
+      prev: StaffActionState & ResidentActionState & AdminActionState,
+      formData: FormData,
+    ) => {
+      const result = await action(prev, formData);
+      if (result.error) {
+        setOpen(true);
+      }
+      return result;
+    },
+    initialState,
+  );
 
   return (
     <>
@@ -51,7 +92,7 @@ export function DeletePersonButton({
       <PortalModal
         open={open}
         onClose={() => setOpen(false)}
-        title={kind === "resident" ? "Delete resident" : "Delete staff"}
+        title={deleteTitle(kind)}
         description={`Permanently remove ${name}? This cannot be undone.`}
       >
         <form action={formAction} className="space-y-4">

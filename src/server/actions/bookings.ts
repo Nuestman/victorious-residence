@@ -7,8 +7,8 @@ import { z } from "zod";
 
 import {
   applicationAbandonsAt,
+  formatPublicPrice,
   meetsReservationDeposit,
-  MIN_RESERVATION_DEPOSIT_GHS,
   parseMoneyAmount,
 } from "@/lib/booking";
 import { storeReceipt } from "@/lib/receipts";
@@ -31,6 +31,7 @@ import {
   users,
   type UserRole,
 } from "@/server/db/schema";
+import { loadAppSettings } from "@/server/settings";
 
 export type BookingActionState = {
   error?: string;
@@ -43,21 +44,21 @@ function revalidateBookingPaths(bookingId?: string, residentId?: string) {
   if (bookingId) {
     revalidatePath(`/resident/bookings/${bookingId}`);
     revalidatePath(`/resident/bookings/${bookingId}/agreement`);
-    revalidatePath(`/manager/reviews/${bookingId}`);
-    revalidatePath(`/admin/reviews/${bookingId}`);
+    revalidatePath(`/manager/bookings/${bookingId}`);
+    revalidatePath(`/admin/bookings/${bookingId}`);
   }
   if (residentId) {
     revalidatePath(`/manager/residents/${residentId}`);
     revalidatePath(`/admin/residents/${residentId}`);
   }
   revalidatePath("/manager");
-  revalidatePath("/manager/reviews");
+  revalidatePath("/manager/bookings");
   revalidatePath("/manager/people");
   revalidatePath("/manager/residents");
   revalidatePath("/manager/payments");
   revalidatePath("/manager/balances");
   revalidatePath("/admin");
-  revalidatePath("/admin/reviews");
+  revalidatePath("/admin/bookings");
   revalidatePath("/admin/rooms");
   revalidatePath("/admin/people");
   revalidatePath("/admin/residents");
@@ -181,6 +182,8 @@ export async function holdBedAction(
     return { error: "That bed is no longer available." };
   }
 
+  const settings = await loadAppSettings();
+
   try {
     const [booking] = await db
       .insert(bookings)
@@ -190,7 +193,7 @@ export async function holdBedAction(
         residenceId: bedContext.residenceId,
         amount: bedContext.pricePerBed,
         paymentStatus: "PENDING",
-        expiresAt: applicationAbandonsAt(),
+        expiresAt: applicationAbandonsAt(settings.depositWindowDays),
       })
       .returning({ id: bookings.id });
 
@@ -202,7 +205,7 @@ export async function holdBedAction(
       metadata: {
         bedSpaceId: bedContext.bedId,
         amount: bedContext.pricePerBed,
-        minDepositGhs: MIN_RESERVATION_DEPOSIT_GHS,
+        minDepositGhs: settings.minDepositGhs,
       },
     });
 
@@ -368,9 +371,10 @@ export async function submitPaymentProofAction(
   if (amountPaid === null) {
     return { error: "Enter a valid payment amount in GHS." };
   }
-  if (!meetsReservationDeposit(amountPaid)) {
+  const settings = await loadAppSettings();
+  if (!meetsReservationDeposit(amountPaid, settings.minDepositGhs)) {
     return {
-      error: `A non-refundable deposit of at least GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")} is required to reserve a bed.`,
+      error: `A non-refundable deposit of at least ${formatPublicPrice(settings.minDepositGhs)} is required to reserve a bed.`,
     };
   }
 
@@ -506,7 +510,7 @@ export async function submitPaymentProofAction(
       metadata: {
         paymentReference: paymentReference.data,
         amountPaid: amountPaidStr,
-        minDepositGhs: MIN_RESERVATION_DEPOSIT_GHS,
+        minDepositGhs: settings.minDepositGhs,
       },
     });
 
@@ -618,7 +622,7 @@ export async function approveBookingAction(
   _prev: BookingActionState,
   formData: FormData,
 ): Promise<BookingActionState> {
-  const session = await requireRole("MANAGER", "/manager/reviews");
+  const session = await requireRole("MANAGER", "/manager/bookings");
 
   const bookingId = z.string().uuid().safeParse(formData.get("bookingId"));
   const reviewNote = z
@@ -649,15 +653,14 @@ export async function approveBookingAction(
   if (!current.receiptUrl || !current.paymentReference || !current.amountPaid) {
     return {
       error:
-        "Resident must submit a deposit of at least GHS 1,000 with reference and receipt before approval.",
+        "Resident must submit a deposit with reference and receipt before approval.",
     };
   }
 
+  // The minimum was enforced at submission; raising it later must not block earlier deposits.
   const paid = parseMoneyAmount(current.amountPaid);
-  if (paid === null || !meetsReservationDeposit(paid)) {
-    return {
-      error: `Recorded deposit must be at least GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}.`,
-    };
+  if (paid === null || paid <= 0) {
+    return { error: "Recorded deposit amount is invalid." };
   }
 
   const [approved] = await db
@@ -727,7 +730,7 @@ export async function rejectBookingAction(
   _prev: BookingActionState,
   formData: FormData,
 ): Promise<BookingActionState> {
-  const session = await requireRole("MANAGER", "/manager/reviews");
+  const session = await requireRole("MANAGER", "/manager/bookings");
 
   const bookingId = z.string().uuid().safeParse(formData.get("bookingId"));
   const reviewNote = z

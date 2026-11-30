@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 
 import { ActionStatus } from "@/components/admin/action-status";
 import { PortalModal } from "@/components/portal";
@@ -26,13 +26,16 @@ export function DeleteInventoryButton({
 }: DeleteInventoryButtonProps) {
   const [open, setOpen] = useState(false);
   const action = kind === "roomType" ? deleteRoomTypeAction : deleteRoomAction;
-  const [state, formAction, pending] = useActionState(action, initialState);
-
-  useEffect(() => {
-    if (state.error) {
-      setOpen(true);
-    }
-  }, [state.error]);
+  const [state, formAction, pending] = useActionState(
+    async (prev: InventoryActionState, formData: FormData) => {
+      const result = await action(prev, formData);
+      if (result.error) {
+        setOpen(true);
+      }
+      return result;
+    },
+    initialState,
+  );
 
   const title = kind === "roomType" ? "Delete room type" : "Delete room";
   const description =

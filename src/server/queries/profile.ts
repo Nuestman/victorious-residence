@@ -35,6 +35,8 @@ export async function getUserProfile(userId: string) {
       universityShortName: universities.shortName,
       universityCampusName: universityCampuses.name,
       universityCampusTown: universityCampuses.town,
+      houseRulesAcceptedAt: users.houseRulesAcceptedAt,
+      houseRulesVersion: users.houseRulesVersion,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
     })

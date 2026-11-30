@@ -13,6 +13,7 @@ type RoomCardProps = {
   description: string | null;
   capacity: number;
   pricePerBed: string;
+  priceSuffix: string;
   amenities: string[];
   availableBeds: number;
   imageUrl: string | null;
@@ -25,6 +26,7 @@ export function RoomCard({
   description,
   capacity,
   pricePerBed,
+  priceSuffix,
   amenities,
   availableBeds,
   imageUrl,
@@ -62,7 +64,7 @@ export function RoomCard({
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
           <p className="text-lg font-medium text-forest">
             {formatPublicPrice(pricePerBed)}{" "}
-            <span className="text-sm font-normal text-ink/70">/ bed</span>
+            <span className="text-sm font-normal text-ink/70">{priceSuffix}</span>
           </p>
           <Link
             href={href}

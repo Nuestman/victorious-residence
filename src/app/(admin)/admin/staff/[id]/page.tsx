@@ -2,10 +2,12 @@ import { notFound } from "next/navigation";
 
 import { PortalShell } from "@/components/portal-shell";
 import { StaffDetail } from "@/components/staff/staff-detail";
+import { datePrefsOf } from "@/lib/settings";
 import { listActiveResidences } from "@/server/admin-residence";
 import { requireAdmin } from "@/server/auth/guards";
 import { rolesAssignableBy } from "@/server/auth/roles";
 import { getStaffMember } from "@/server/queries/staff";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -22,7 +24,10 @@ export default async function AdminStaffEditPage({ params }: PageProps) {
     notFound();
   }
 
-  const residences = await listActiveResidences();
+  const [residences, settings] = await Promise.all([
+    listActiveResidences(),
+    getAppSettings(),
+  ]);
   const assignableRoles = rolesAssignableBy(session.user.role);
 
   return (
@@ -38,6 +43,7 @@ export default async function AdminStaffEditPage({ params }: PageProps) {
         assignableRoles={assignableRoles}
         residences={residences}
         member={member}
+        datePrefs={datePrefsOf(settings)}
       />
     </PortalShell>
   );

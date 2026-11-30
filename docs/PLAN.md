@@ -7,7 +7,7 @@
 
 ---
 
-## Progress (as of 2026-11-30 · app `0.9.0`)
+## Progress (as of 2026-11-30 · app `0.10.0`)
 
 ### Done — Phase 0 Foundation
 - [x] Next.js + TypeScript + Tailwind app scaffold
@@ -28,16 +28,17 @@
 ### Done — Phase 2 Resident booking
 - [x] Public landing live availability counters
 - [x] Resident browse / choose bed
-- [x] Deposit-based reservation (≥ GHS 1,000 non-refundable) — bed locks on deposit proof
-- [x] Tenancy agreement accept step before deposit (`/resident/bookings/[id]/agreement`)
+- [x] Deposit-based reservation (minimum from Admin → Settings; default GHS 1,000) — bed locks on deposit proof
+- [x] Tenancy agreement accept step before deposit (v1 path + booking flow v2 review step)
+- [x] Guided booking flow v2 (`/resident/book` → review → pay → confirmed) alongside browse/hold path
 - [x] House rules page + user-level acceptance (login/register gate)
-- [x] Payment reference + receipt upload + `amount_paid`
+- [x] Payment reference + receipt upload + `amount_paid` + optional `payment_method`
 - [x] My bookings
 - [x] Cron: expire unpaid applications only (`/api/cron/expire-bookings`)
 
 ### Done — Phase 3 Manager workflow
-- [x] Review queue (`/manager/reviews` + `/admin/reviews`) — campus / working-hostel scoped
-- [x] Approve / Reject with audit log (review detail; modal actions)
+- [x] Bookings hub (`/manager/bookings` + `/admin/bookings`; legacy `/reviews` redirects) — campus / working-hostel scoped
+- [x] Approve / Reject with audit log (booking detail; modal actions)
 - [x] Dashboard counts + ready-to-review preview (campus-scoped)
 - [x] Race-safe approve/reject (`UPDATE … WHERE payment_status = 'PENDING'`)
 - [x] Payment balances + reminder emails (`/manager/payments`; legacy `/manager/balances`)
@@ -46,6 +47,7 @@
 - [x] Resident self-registration (`/register`)
 - [x] Staff training checklist (`docs/training-checklist.md`)
 - [x] Residents + staff under People hubs (`/admin|manager/people`) with detail pages
+- [x] Org ADMIN accounts via People → Admins (`0.10.0`)
 - [x] User profile (`/profile`) + enriched resident fields
 - [x] Resident ID card photo uploads (national + student); staff view on resident detail
 - [x] Public showcase site + contact / inquiries + Resend mail
@@ -58,6 +60,7 @@
 - [x] Centralized admin working-hostel switcher; Ghana universities/campuses; Rooms/People/Payments hub polish; Framer Motion public motion (`0.8.0`)
 - [x] Admin Review queue; manage-booking modals; portal view/edit icons; messages list striping (`0.9.0`)
 - [x] Tenancy agreement before deposit; House rules page + login gate; cancelled/expired/rejected labels (`0.9.0`)
+- [x] Booking flow v2; Admin Settings; Bookings hub rename; Ghana date formats; coming-soon nav placeholders (`0.10.0`)
 - [ ] Soft launch UAT with Victorious management
 - [ ] Change demo passwords / production secrets hygiene
 - Deferred (scale later): S3/Vercel Blob for receipts / avatars / ID cards — **data URLs for launch**
@@ -71,7 +74,7 @@
 | ORM               | **Drizzle**                                                    | Typed SQL, fast migrations, excellent Neon fit                         |
 | Room layouts      | **CMS-driven** `RoomType`                                      | Admin defines “1-bed”, “2-in-1”, “4-in-1”, etc. — no hardcoded filters |
 | Inventory unit    | **BedSpace**                                                   | Availability, holds, and occupancy are always per bed                  |
-| Payments (launch) | ≥ GHS 1,000 non-refundable deposit → reserve → manager review  | Schema still gateway-ready for live MoMo/bank later                    |
+| Payments (launch) | Configurable non-refundable deposit (default GHS 1,000) → reserve → staff Bookings hub | Off-system bank/MoMo via Settings; schema gateway-ready for live APIs |
 | Tenancy           | Multi-residence UI (Phase 5); schema via `residenceId`         | Admin CRUD campuses + working-campus switcher                          |
 | Auth              | Auth.js credentials + role-gated Next.js Proxy (`src/proxy.ts`) | Simple for Ghana hostel ops; no OAuth dependency                       |
 | Media / receipts  | **Launch:** data URLs in Postgres (≤1.5MB). **Later:** S3/Blob | Ship without storage vendor; upgrade when volume grows                 |
@@ -275,6 +278,7 @@ Unpaid applications (no deposit) close after abandon window; deposit reservation
 - [x] People CRUD polish, resident edit flows, staff detail actions (`0.7.0`)  
 - [x] Working-hostel chrome switcher; universities/campuses; hub filters/dashboards; public Framer Motion (`0.8.0`)  
 - [x] Admin Review queue; manage-booking modals; portal icon row actions; tenancy/house rules; closed-status labels (`0.9.0`)  
+- [x] Booking flow v2; Admin Settings; Bookings hub; People → Admins; Ghana date defaults (`0.10.0`)  
 - [ ] Soft launch UAT → December intake  
 - Deferred: object-storage receipts, broader automated access-control suite  
 
@@ -284,22 +288,25 @@ Unpaid applications (no deposit) close after abandon window; deposit reservation
 - [x] Admin working-campus switcher (chrome-level; inventory and people scoped per residence)  
 - [x] `STAFF` role + staff directory for admin and manager  
 - [x] Role rules: manager/admin CRUD staff; only admin assigns `MANAGER`  
+- [x] Org ADMIN accounts via People → Admins  
 - [x] Seed demo staff user; stop primary-residence-only helpers  
 
-### Phase 6 — Ops polish (through `0.9.0`)
+### Phase 6 — Ops polish (through `0.10.0`)
 
 - [x] Deposit reservation + balance tracking + payment reminder email  
 - [x] Admin audit trail UI  
-- [x] Cancel residence / upgrade room (modal manage panel on review + booking + resident detail)  
+- [x] Cancel residence / upgrade room (modal manage panel on booking + resident detail)  
 - [x] Resident ID card photos  
 - [x] Brand assets in UI + email  
-- [x] Portal hubs (People / Rooms / Payments / Browse) + shared UI kit + breadcrumbs  
-- [x] Next.js Proxy; manager + admin campus-scoped review queues  
+- [x] Portal hubs (People / Rooms / Payments / Browse / Bookings) + shared UI kit + breadcrumbs  
+- [x] Next.js Proxy; manager + admin campus-scoped Bookings hubs (legacy Review queue redirects)  
 - [x] Full resident/staff CRUD from People hubs; detail-page edit/delete actions  
 - [x] Centralized working-hostel context; Ghana universities/campuses; Rooms Occupancy tab + filters; Payments dashboard; People filters  
 - [x] Public-site Framer Motion + menu AnimatePresence  
 - [x] Portal view/edit icon actions; messages inbox alternating rows  
 - [x] Tenancy agreement before deposit; House rules page + login acceptance; cancelled/expired/rejected labels  
+- [x] Guided booking flow v2; Admin Settings (`app_settings`); settings-driven dates + deposit/billing/payment accounts  
+- [x] Coming-soon sidebar placeholders (Notifications, Help, Support Tickets / Maintenance)  
 - [ ] Soft-launch UAT / secret hygiene (ROADMAP P1)  
 
 ---
@@ -347,4 +354,4 @@ RETURNING *;
 2. ~~`drizzle.config.ts` + full schema~~ ✅  
 3. ~~Migration + seed~~ ✅  
 4. ~~Auth + role Proxy~~ ✅  
-5. ~~Admin CMS~~ ✅ → ~~Resident booking~~ ✅ → ~~Manager review~~ ✅ → ~~Hardening~~ ✅ → ~~Campuses & staff~~ ✅ → **UAT / ROADMAP P1+** (`0.9.0` shipped)
+5. ~~Admin CMS~~ ✅ → ~~Resident booking~~ ✅ → ~~Manager review~~ ✅ → ~~Hardening~~ ✅ → ~~Campuses & staff~~ ✅ → **UAT / ROADMAP P1+** (`0.10.0` shipped)

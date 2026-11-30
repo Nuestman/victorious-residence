@@ -6,7 +6,8 @@ import { PortalShell } from "@/components/portal-shell";
 import { HoldBedForm } from "@/components/resident/hold-bed-form";
 import { AmenityList } from "@/components/site/amenity-list";
 import { PhotoGallery } from "@/components/site/photo-gallery";
-import { MIN_RESERVATION_DEPOSIT_GHS } from "@/lib/booking";
+import { formatPublicPrice } from "@/lib/booking";
+import { billingPeriodSuffix } from "@/lib/settings";
 import { requireRole } from "@/server/auth/guards";
 import {
   getAvailableBedsForRoomType,
@@ -14,6 +15,7 @@ import {
   getRoomTypeSummary,
 } from "@/server/queries/bookings";
 import { listRoomTypeAngles } from "@/server/queries/showcase";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -27,7 +29,10 @@ export default async function RoomTypeBedsPage({
   const { id } = await params;
   const session = await requireRole("RESIDENT", `/resident/room-types/${id}`);
 
-  const summary = await getRoomTypeSummary(id);
+  const [summary, settings] = await Promise.all([
+    getRoomTypeSummary(id),
+    getAppSettings(),
+  ]);
   if (!summary) {
     notFound();
   }
@@ -50,7 +55,7 @@ export default async function RoomTypeBedsPage({
   return (
     <PortalShell
       title={summary.name}
-      description={`${summary.capacity}-in-1 · GHS ${summary.pricePerBed} / bed · reserve with GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}+ non-refundable deposit`}
+      description={`${summary.capacity}-in-1 · GHS ${summary.pricePerBed} ${billingPeriodSuffix(settings.billingPeriod)} · reserve with ${formatPublicPrice(settings.minDepositGhs)}+ non-refundable deposit`}
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
@@ -104,6 +109,7 @@ export default async function RoomTypeBedsPage({
                     roomLabel={bed.roomLabel}
                     bedLabel={bed.bedLabel}
                     pricePerBed={bed.pricePerBed}
+                    minDepositGhs={settings.minDepositGhs}
                   />
                 )}
               </li>

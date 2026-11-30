@@ -90,7 +90,12 @@ export function buildPortalBreadcrumbs({
         href: `/${root}/people`,
       });
       pushUnique(crumbs, {
-        label: tab === "staff" ? "Staff" : "Residents",
+        label:
+          tab === "staff"
+            ? "Staff"
+            : tab === "admins"
+              ? "Admins"
+              : "Residents",
       });
       break;
     }
@@ -122,6 +127,20 @@ export function buildPortalBreadcrumbs({
       }
       break;
     }
+    case "admins": {
+      pushUnique(crumbs, {
+        label: "People",
+        href: "/admin/people?tab=admins",
+      });
+      pushUnique(crumbs, {
+        label: "Admins",
+        href: maybeId ? "/admin/people?tab=admins" : undefined,
+      });
+      if (maybeId && isUuid(maybeId)) {
+        pushUnique(crumbs, { label: pageTitle });
+      }
+      break;
+    }
     case "rooms": {
       pushUnique(crumbs, { label: "Rooms", href: "/admin/rooms" });
       pushUnique(crumbs, {
@@ -137,7 +156,7 @@ export function buildPortalBreadcrumbs({
     case "room-types": {
       if (root === "resident") {
         pushUnique(crumbs, {
-          label: "Browse rooms",
+          label: "Browse Rooms",
           href: "/resident/browse",
         });
         pushUnique(crumbs, {
@@ -176,16 +195,6 @@ export function buildPortalBreadcrumbs({
       }
       break;
     }
-    case "reviews": {
-      pushUnique(crumbs, {
-        label: "Review queue",
-        href: maybeId ? `/${root}/reviews` : undefined,
-      });
-      if (maybeId && isUuid(maybeId)) {
-        pushUnique(crumbs, { label: pageTitle });
-      }
-      break;
-    }
     case "payments":
     case "balances": {
       pushUnique(crumbs, {
@@ -205,7 +214,11 @@ export function buildPortalBreadcrumbs({
       break;
     }
     case "audit": {
-      pushUnique(crumbs, { label: "Audit log" });
+      pushUnique(crumbs, { label: "Audit Log" });
+      break;
+    }
+    case "settings": {
+      pushUnique(crumbs, { label: "Settings" });
       break;
     }
     case "occupancy": {
@@ -217,27 +230,72 @@ export function buildPortalBreadcrumbs({
       break;
     }
     case "browse": {
-      pushUnique(crumbs, { label: "Browse rooms" });
+      pushUnique(crumbs, { label: "Browse Rooms" });
       break;
     }
     case "agreement": {
-      pushUnique(crumbs, { label: "House rules" });
+      pushUnique(crumbs, { label: "House Rules" });
       break;
     }
-    case "bookings": {
+    case "tickets": {
+      pushUnique(crumbs, { label: "Support Tickets" });
+      break;
+    }
+    case "notifications": {
+      pushUnique(crumbs, { label: "Notifications" });
+      break;
+    }
+    case "maintenance": {
+      pushUnique(crumbs, { label: "Maintenance" });
+      break;
+    }
+    case "help": {
+      pushUnique(crumbs, { label: "Help Center" });
+      break;
+    }
+    case "book": {
       pushUnique(crumbs, {
-        label: "My bookings",
-        href: maybeId ? "/resident/bookings" : undefined,
+        label: "Book a Room",
+        href: maybeId ? "/resident/book" : undefined,
       });
       if (maybeId && isUuid(maybeId)) {
         const sub = parts[3];
-        if (sub === "agreement") {
-          pushUnique(crumbs, {
-            label: pageTitle,
-            href: `/resident/bookings/${maybeId}`,
-          });
-          pushUnique(crumbs, { label: "Tenancy agreement" });
-        } else {
+        const stepLabel =
+          sub === "review"
+            ? "Review booking"
+            : sub === "pay"
+              ? "Make payment"
+              : sub === "confirmed"
+                ? "Confirmation"
+                : pageTitle;
+        pushUnique(crumbs, { label: stepLabel });
+      }
+      break;
+    }
+    case "bookings": {
+      if (root === "resident") {
+        pushUnique(crumbs, {
+          label: "My Bookings",
+          href: maybeId ? "/resident/bookings" : undefined,
+        });
+        if (maybeId && isUuid(maybeId)) {
+          const sub = parts[3];
+          if (sub === "agreement") {
+            pushUnique(crumbs, {
+              label: pageTitle,
+              href: `/resident/bookings/${maybeId}`,
+            });
+            pushUnique(crumbs, { label: "Tenancy agreement" });
+          } else {
+            pushUnique(crumbs, { label: pageTitle });
+          }
+        }
+      } else {
+        pushUnique(crumbs, {
+          label: "Bookings",
+          href: maybeId ? `/${root}/bookings` : undefined,
+        });
+        if (maybeId && isUuid(maybeId)) {
           pushUnique(crumbs, { label: pageTitle });
         }
       }

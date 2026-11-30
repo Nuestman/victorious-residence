@@ -16,10 +16,10 @@ export function AuditFilters({
   return (
     <form
       method="get"
-      className="grid gap-3 rounded-md border border-stone-200 bg-stone-50 p-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="flex flex-wrap items-end gap-3 rounded-md border border-stone-200 bg-stone-50 p-4"
     >
-      <label className="block space-y-1.5 sm:col-span-2 lg:col-span-1">
-        <span className="text-xs font-medium uppercase tracking-wide text-stone-500">
+      <label className="min-w-[12rem] flex-[2_1_14rem] space-y-1.5">
+        <span className="text-xs font-medium tracking-wide text-stone-500 uppercase">
           Search
         </span>
         <input
@@ -29,8 +29,8 @@ export function AuditFilters({
           className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
         />
       </label>
-      <label className="block space-y-1.5">
-        <span className="text-xs font-medium uppercase tracking-wide text-stone-500">
+      <label className="min-w-[9rem] flex-[1_1_9rem] space-y-1.5">
+        <span className="text-xs font-medium tracking-wide text-stone-500 uppercase">
           Entity type
         </span>
         <select
@@ -46,8 +46,8 @@ export function AuditFilters({
           ))}
         </select>
       </label>
-      <label className="block space-y-1.5">
-        <span className="text-xs font-medium uppercase tracking-wide text-stone-500">
+      <label className="min-w-[9rem] flex-[1_1_9rem] space-y-1.5">
+        <span className="text-xs font-medium tracking-wide text-stone-500 uppercase">
           Action
         </span>
         <select
@@ -63,7 +63,7 @@ export function AuditFilters({
           ))}
         </select>
       </label>
-      <div className="flex items-end gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="submit"
           className="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white"

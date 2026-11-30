@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { and, asc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 
 import { DeleteInventoryButton } from "@/components/admin/delete-inventory-button";

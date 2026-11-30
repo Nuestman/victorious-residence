@@ -21,10 +21,10 @@ type BalanceRow = {
 
 type BalancesListProps = {
   rows: BalanceRow[];
-  reviewBasePath: string;
+  bookingBasePath: string;
 };
 
-export function BalancesList({ rows, reviewBasePath }: BalancesListProps) {
+export function BalancesList({ rows, bookingBasePath }: BalancesListProps) {
   return (
     <PortalTable
       rows={rows}
@@ -94,7 +94,7 @@ export function BalancesList({ rows, reviewBasePath }: BalancesListProps) {
             return (
               <div className="flex flex-col items-end gap-2">
                 <PortalIconLink
-                  href={`${reviewBasePath}/${row.id}`}
+                  href={`${bookingBasePath}/${row.id}`}
                   label={`Open booking for ${row.residentName}`}
                   icon="view"
                 />

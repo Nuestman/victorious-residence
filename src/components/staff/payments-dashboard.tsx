@@ -9,6 +9,7 @@ import {
   formatPublicPrice,
   getPaymentBalance,
 } from "@/lib/booking";
+import type { DatePrefs } from "@/lib/settings";
 
 type OutstandingRow = {
   id: string;
@@ -50,7 +51,7 @@ type WeeklyCollection = {
 };
 
 type PaymentsDashboardProps = {
-  reviewBasePath: string;
+  bookingBasePath: string;
   stats: {
     expectedRevenue: number;
     totalCollected: number;
@@ -63,6 +64,7 @@ type PaymentsDashboardProps = {
   outstandingPreview: OutstandingRow[];
   outstanding: OutstandingRow[];
   recentTransactions: TransactionRow[];
+  datePrefs: DatePrefs;
 };
 
 function CollectionsChart({ weeks }: { weeks: WeeklyCollection[] }) {
@@ -95,12 +97,13 @@ function CollectionsChart({ weeks }: { weeks: WeeklyCollection[] }) {
 }
 
 export function PaymentsDashboard({
-  reviewBasePath,
+  bookingBasePath,
   stats,
   weeklyCollections,
   outstandingPreview,
   outstanding,
   recentTransactions,
+  datePrefs,
 }: PaymentsDashboardProps) {
   const metricCards = [
     {
@@ -241,7 +244,8 @@ export function PaymentsDashboard({
         <div className="rounded-2xl border border-ink/10 bg-white p-4 sm:p-5">
           <PaymentsTransactionsTable
             rows={recentTransactions}
-            reviewBasePath={reviewBasePath}
+            bookingBasePath={bookingBasePath}
+            datePrefs={datePrefs}
           />
         </div>
       </SectionCard>
@@ -251,7 +255,7 @@ export function PaymentsDashboard({
         description="Partial payments and unpaid applications still owing a balance."
       >
         <div id="outstanding-balances" className="scroll-mt-28">
-          <BalancesList rows={outstanding} reviewBasePath={reviewBasePath} />
+          <BalancesList rows={outstanding} bookingBasePath={bookingBasePath} />
         </div>
       </SectionCard>
     </div>

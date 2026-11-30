@@ -5,12 +5,14 @@ import {
   parseInquiryFolder,
   toInboxListItem,
 } from "@/lib/inquiries-ui";
+import { datePrefsOf } from "@/lib/settings";
 import { requireAdmin } from "@/server/auth/guards";
 import {
   getContactInquiryById,
   listContactInquiries,
   listContactInquiryReplies,
 } from "@/server/queries/contact-inquiries";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -31,7 +33,10 @@ export default async function AdminInquiriesPage({ searchParams }: PageProps) {
             ? "all"
             : undefined),
   );
-  const items = await listContactInquiries({ folder });
+  const [items, settings] = await Promise.all([
+    listContactInquiries({ folder }),
+    getAppSettings(),
+  ]);
   const selectedId = params.id ?? null;
   const selectedRow = selectedId
     ? await getContactInquiryById(selectedId)
@@ -62,6 +67,7 @@ export default async function AdminInquiriesPage({ searchParams }: PageProps) {
         selectedId={selectedId}
         selected={selected}
         thread={thread}
+        datePrefs={datePrefsOf(settings)}
       />
     </PortalShell>
   );

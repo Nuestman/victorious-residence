@@ -58,3 +58,38 @@ export async function getStaffMember(id: string) {
 
   return row ?? null;
 }
+
+/** Org-wide ADMIN accounts (not hostel-scoped). */
+export async function listAdmins() {
+  return db
+    .select({
+      id: users.id,
+      email: users.email,
+      fullName: users.fullName,
+      phone: users.phone,
+      avatarUrl: users.avatarUrl,
+      role: users.role,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .where(eq(users.role, "ADMIN"))
+    .orderBy(asc(users.fullName));
+}
+
+export async function getAdminMember(id: string) {
+  const [row] = await db
+    .select({
+      id: users.id,
+      email: users.email,
+      fullName: users.fullName,
+      phone: users.phone,
+      avatarUrl: users.avatarUrl,
+      role: users.role,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .where(and(eq(users.id, id), eq(users.role, "ADMIN")))
+    .limit(1);
+
+  return row ?? null;
+}

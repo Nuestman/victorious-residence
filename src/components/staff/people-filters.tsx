@@ -1,6 +1,6 @@
 type PeopleFiltersProps = {
   basePath: "/admin/people" | "/manager/people";
-  tab: "residents" | "staff";
+  tab: "residents" | "staff" | "admins";
   q?: string;
   allocation?: string;
   bookings?: string;
@@ -23,11 +23,11 @@ export function PeopleFilters({
   return (
     <form
       method="get"
-      className="grid gap-3 rounded-xl border border-ink/10 bg-cream/40 p-4 sm:grid-cols-2 lg:grid-cols-5"
+      className="flex flex-wrap items-end gap-3 rounded-xl border border-ink/10 bg-cream/40 p-4"
     >
       <input type="hidden" name="tab" value={tab} />
 
-      <label className="block space-y-1.5 lg:col-span-2">
+      <label className="min-w-[12rem] flex-[2_1_14rem] space-y-1.5">
         <span className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
           Search
         </span>
@@ -41,7 +41,7 @@ export function PeopleFilters({
 
       {tab === "residents" ? (
         <>
-          <label className="block space-y-1.5">
+          <label className="min-w-[9rem] flex-[1_1_9rem] space-y-1.5">
             <span className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
               Allocation
             </span>
@@ -56,7 +56,7 @@ export function PeopleFilters({
             </select>
           </label>
 
-          <label className="block space-y-1.5">
+          <label className="min-w-[9rem] flex-[1_1_9rem] space-y-1.5">
             <span className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
               Bookings
             </span>
@@ -73,7 +73,7 @@ export function PeopleFilters({
           </label>
         </>
       ) : showRoleFilter ? (
-        <label className="block space-y-1.5">
+        <label className="min-w-[9rem] flex-[1_1_9rem] space-y-1.5">
           <span className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
             Role
           </span>
@@ -89,7 +89,7 @@ export function PeopleFilters({
         </label>
       ) : null}
 
-      <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-5">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="submit"
           className="rounded-md bg-forest px-4 py-2 text-sm font-medium text-cream"

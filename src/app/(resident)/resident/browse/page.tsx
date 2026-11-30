@@ -4,15 +4,18 @@ import { Suspense } from "react";
 import { SectionCard } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { RoomCard } from "@/components/site/room-card";
-import { MIN_RESERVATION_DEPOSIT_GHS } from "@/lib/booking";
+import { formatPublicPrice } from "@/lib/booking";
+import { billingPeriodSuffix } from "@/lib/settings";
 import { requireRole } from "@/server/auth/guards";
 import { getAvailableBedsByRoomType } from "@/server/queries/availability";
 import { getResidentBookings } from "@/server/queries/bookings";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
 async function BrowseContent() {
   const session = await requireRole("RESIDENT", "/resident/browse");
+  const settings = await getAppSettings();
 
   const availability = await getAvailableBedsByRoomType(
     session.user.residenceId ?? undefined,
@@ -24,7 +27,7 @@ async function BrowseContent() {
   return (
     <PortalShell
       title="Browse rooms"
-      description={`Choose a bed, then reserve it with a non-refundable deposit of at least GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}.`}
+      description={`Choose a bed, then reserve it with a non-refundable deposit of at least ${formatPublicPrice(settings.minDepositGhs)}.`}
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
@@ -65,6 +68,7 @@ async function BrowseContent() {
               description={row.description}
               capacity={row.capacity}
               pricePerBed={row.pricePerBed}
+              priceSuffix={billingPeriodSuffix(settings.billingPeriod)}
               amenities={row.amenities ?? []}
               availableBeds={row.availableBeds}
               imageUrl={row.coverImageUrl}

@@ -13,6 +13,37 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Object-storage receipts / avatars / ID cards when scaling (kept as Postgres data URLs for launch)
 - Remaining ROADMAP P1–P3 items
 
+## [0.10.0] - 2026-11-30
+
+### Added
+
+- Guided resident **booking flow v2** (`/resident/book` → review → pay → confirmed) with stepper, bed picker, sticky summary, bank/MoMo payment details (card shown disabled), copy buttons, and tap-to-dial USSD; plan in `docs/NEW-BOOKING-FLOW.md`
+- Admin **Settings** (`/admin/settings`): date/time format, minimum deposit (GHS), deposit payment window (days), hostel fee billing period (academic year / semester), academic-year label, bank account + MTN/Telecel MoMo numbers; audited on save
+- Global `app_settings` single-row store (defaults match prior hard-coded Ghana values); booking, payments UI, and public price suffixes read from settings
+- Settings-driven **date/time formatting** (`src/lib/dates.ts`) with Africa/Accra timezone and default **DD/MM/YYYY** / 12-hour; used across portals, audit, payments, messages, and booking pages
+- Staff **Bookings** hub (`/admin/bookings`, `/manager/bookings`) with search + status filters and detail pages; replaces Review queue in the sidebar
+- Permanent redirects from `/admin|manager/reviews` → `/admin|manager/bookings`
+- Admin **People → Admins** tab: create / edit / delete organization ADMIN accounts (org-wide, no hostel); cannot delete self or the last admin
+- Sidebar **Coming soon** placeholders: Notifications + Help Center (all portals); Support Tickets (resident) / Maintenance (admin/manager)
+- Booking `payment_method` (`BANK_TRANSFER` | `MOMO_MTN` | `MOMO_TELECEL` | `CARD`) set by the v2 payment step
+
+### Changed
+
+- Deposit minimum and unpaid-application abandon window come from Settings (env `BOOKING_APPLICATION_ABANDON_DAYS` removed); approving a booking only requires amount paid > 0 so raising the minimum later does not strand earlier deposits
+- Public and browse room price tags use billing-period suffix (`/ bed / year` or `/ bed / semester`)
+- Portal sidebar labels are **title case**; resident nav order is Browse Rooms above Book a Room; Profile / Settings / Help moved out of the main admin/manager/resident nav lists into chrome (user badge / sidebar footer)
+- Bank and MoMo numbers on the payment step are settings-backed (no hard-coded account constants in UI)
+
+### Fixed
+
+- Sixteen pre-existing ESLint errors (React Compiler purity / set-state-in-effect patterns, unused imports) cleared; lint is warnings-only
+
+### Migrations
+
+- `0013_booking_payment_method` — nullable `bookings.payment_method`
+- `0014_app_settings` — `app_settings` table + seed `global` row  
+  Run `npm run db:sync` (or `npm run db:migrate`) on each Neon branch after deploy
+
 ## [0.9.0] - 2026-11-30
 
 ### Added
@@ -260,7 +291,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Project proposal, invoice draft, and architecture plan
 - Environment template (`.env.example`)
 
-[Unreleased]: https://github.com/Nuestman/victorious-residence/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/Nuestman/victorious-residence/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/Nuestman/victorious-residence/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Nuestman/victorious-residence/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Nuestman/victorious-residence/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Nuestman/victorious-residence/compare/v0.6.0...v0.7.0

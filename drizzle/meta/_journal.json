@@ -92,6 +92,20 @@
       "when": 1795985000000,
       "tag": "0012_user_house_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795986000000,
+      "tag": "0013_booking_payment_method",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795987000000,
+      "tag": "0014_app_settings",
+      "breakpoints": true
     }
   ]
 }

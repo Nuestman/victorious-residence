@@ -9,18 +9,19 @@ import {
   StatusPill,
 } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
-import {
-  getBookingStatusDisplay,
-  MIN_RESERVATION_DEPOSIT_GHS,
-} from "@/lib/booking";
+import { formatPublicPrice, getBookingStatusDisplay } from "@/lib/booking";
+import { billingPeriodSuffix } from "@/lib/settings";
 import { requireRole } from "@/server/auth/guards";
 import { getAvailableBedsByRoomType } from "@/server/queries/availability";
 import { getResidentBookings } from "@/server/queries/bookings";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
 async function ResidentContent() {
   const session = await requireRole("RESIDENT", "/resident");
+  const settings = await getAppSettings();
+  const minDeposit = formatPublicPrice(settings.minDepositGhs);
 
   const availability = await getAvailableBedsByRoomType(
     session.user.residenceId ?? undefined,
@@ -38,7 +39,7 @@ async function ResidentContent() {
   return (
     <PortalShell
       title="Resident overview"
-      description={`Reserve a bed with a non-refundable deposit of at least GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}.`}
+      description={`Reserve a bed with a non-refundable deposit of at least ${minDeposit}.`}
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
@@ -54,7 +55,7 @@ async function ResidentContent() {
           >
             {pendingBooking.receiptUrl
               ? "View deposit status"
-              : `Pay the GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}+ deposit to reserve`}
+              : `Pay the ${minDeposit}+ deposit to reserve`}
           </Link>
           .
         </div>
@@ -185,7 +186,8 @@ async function ResidentContent() {
                 <div>
                   <p className="font-medium text-ink">{row.name}</p>
                   <p className="text-xs text-ink/55">
-                    {row.capacity}-in-1 · GHS {row.pricePerBed} / bed
+                    {row.capacity}-in-1 · GHS {row.pricePerBed}{" "}
+                    {billingPeriodSuffix(settings.billingPeriod)}
                   </p>
                 </div>
               ),

@@ -9,12 +9,17 @@ import {
   StaggerItem,
 } from "@/components/site/motion";
 import { RoomCard } from "@/components/site/room-card";
+import { billingPeriodSuffix } from "@/lib/settings";
 import { getPublicShowcase } from "@/server/queries/showcase";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
 export default async function HomePage() {
-  const showcase = await getPublicShowcase();
+  const [showcase, settings] = await Promise.all([
+    getPublicShowcase(),
+    getAppSettings(),
+  ]);
 
   if (!showcase) {
     return (
@@ -134,6 +139,7 @@ export default async function HomePage() {
                 description={room.description}
                 capacity={room.capacity}
                 pricePerBed={room.pricePerBed}
+                priceSuffix={billingPeriodSuffix(settings.billingPeriod)}
                 amenities={room.amenities ?? []}
                 availableBeds={room.availableBeds}
                 imageUrl={room.coverImageUrl}

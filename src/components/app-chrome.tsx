@@ -16,6 +16,9 @@ import {
 } from "@/components/portal-icons";
 import {
   isPortalLinkActive,
+  portalHelpLink,
+  portalNotificationsLink,
+  portalSettingsLink,
   type PortalLink,
 } from "@/components/portal-nav";
 import { BrandLogo } from "@/components/site/brand-logo";
@@ -46,6 +49,43 @@ type AppChromeProps = {
   children?: React.ReactNode;
 };
 
+function NavLinkRow({
+  link,
+  pathname,
+  onNavigate,
+}: {
+  link: PortalLink;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const active = isPortalLinkActive(pathname, link.href);
+  return (
+    <Link
+      href={link.href}
+      onClick={onNavigate}
+      className={
+        active
+          ? "flex items-center gap-2.5 rounded-md bg-forest px-3 py-2 text-sm font-medium text-cream"
+          : "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-ink hover:bg-cream"
+      }
+    >
+      <PortalIcon name={link.icon} className="h-4 w-4 shrink-0 opacity-90" />
+      <span className="min-w-0 flex-1 truncate">{link.label}</span>
+      {link.comingSoon ? (
+        <span
+          className={
+            active
+              ? "rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-cream/80 uppercase"
+              : "rounded bg-ink/8 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink/50 uppercase"
+          }
+        >
+          Soon
+        </span>
+      ) : null}
+    </Link>
+  );
+}
+
 function SideNav({
   links,
   pathname,
@@ -57,25 +97,67 @@ function SideNav({
 }) {
   return (
     <nav className="flex flex-col gap-1 p-3">
-      {links.map((link) => {
-        const active = isPortalLinkActive(pathname, link.href);
-        return (
+      {links.map((link) => (
+        <NavLinkRow
+          key={link.href}
+          link={link}
+          pathname={pathname}
+          onNavigate={onNavigate}
+        />
+      ))}
+    </nav>
+  );
+}
+
+function SidebarChromeFooter({
+  help,
+  settings,
+  pathname,
+  onNavigate,
+  compact = false,
+}: {
+  help: PortalLink | null;
+  settings: PortalLink | null;
+  pathname: string;
+  onNavigate?: () => void;
+  compact?: boolean;
+}) {
+  return (
+    <div className="mt-auto shrink-0">
+      {help ? (
+        <div className={`border-t border-ink/10 ${compact ? "px-4 py-2" : "px-3 py-2"}`}>
+          <NavLinkRow link={help} pathname={pathname} onNavigate={onNavigate} />
+        </div>
+      ) : null}
+      <div
+        className={`grid min-h-14 items-stretch border-t border-ink/10 bg-white ${
+          settings ? "grid-cols-2" : "grid-cols-1"
+        }`}
+      >
+        <div
+          className={`flex items-center gap-2 ${compact ? "px-4 py-3" : "px-3 py-3"}`}
+        >
+          <BrandLogo size="xs" showName={false} tone="cream" />
+          <p className="min-w-0 truncate font-mono text-sm text-ink/70">
+            {formatAppVersion()}
+          </p>
+        </div>
+        {settings ? (
           <Link
-            key={link.href}
-            href={link.href}
+            href={settings.href}
             onClick={onNavigate}
             className={
-              active
-                ? "flex items-center gap-2.5 rounded-md bg-forest px-3 py-2 text-sm font-medium text-cream"
-                : "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-ink hover:bg-cream"
+              isPortalLinkActive(pathname, settings.href)
+                ? "flex items-center justify-center gap-1.5 border-l border-ink/10 bg-forest px-2 py-3 text-xs font-medium text-cream"
+                : "flex items-center justify-center gap-1.5 border-l border-ink/10 px-2 py-3 text-xs font-medium text-ink/70 hover:bg-cream hover:text-ink"
             }
           >
-            <PortalIcon name={link.icon} className="h-4 w-4 shrink-0 opacity-90" />
-            <span>{link.label}</span>
+            <PortalIcon name="settings" className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{settings.label}</span>
           </Link>
-        );
-      })}
-    </nav>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
@@ -119,10 +201,14 @@ export function AppChrome({
   const reduce = useReducedMotion();
   const [headerHeight, setHeaderHeight] = useState(72);
   const titleIcon = pageIconForPath(pathname);
-
-  useEffect(() => {
+  const helpLink = portalHelpLink(role);
+  const settingsLink = portalSettingsLink(role);
+  const notificationsLink = portalNotificationsLink(role);
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     const header = headerRef.current;
@@ -187,6 +273,8 @@ export function AppChrome({
             ) : null}
             <UserMenu
               tone="forest"
+              settingsHref={settingsLink?.href}
+              notificationsHref={notificationsLink?.href}
               user={{
                 name: userName,
                 email: userEmail,
@@ -209,10 +297,11 @@ export function AppChrome({
           <div className="min-h-0 flex-1 overflow-y-auto">
             <SideNav links={links} pathname={pathname} />
           </div>
-          <div className="flex min-h-14 items-center gap-2.5 border-t border-ink/10 bg-white px-3 py-4">
-            <BrandLogo size="xs" showName={false} tone="cream" />
-            <p className="font-mono text-sm text-ink/70">{formatAppVersion()}</p>
-          </div>
+          <SidebarChromeFooter
+            help={helpLink}
+            settings={settingsLink}
+            pathname={pathname}
+          />
         </aside>
         <AnimatePresence>
           {open ? (
@@ -280,12 +369,13 @@ export function AppChrome({
                     )}
                   </div>
                 ) : null}
-                <div className="flex min-h-14 items-center gap-2.5 border-t border-ink/10 bg-white px-4 py-4">
-                  <BrandLogo size="xs" showName={false} tone="cream" />
-                  <p className="font-mono text-sm text-ink/70">
-                    {formatAppVersion()}
-                  </p>
-                </div>
+                <SidebarChromeFooter
+                  help={helpLink}
+                  settings={settingsLink}
+                  pathname={pathname}
+                  onNavigate={() => setOpen(false)}
+                  compact
+                />
               </motion.aside>
             </motion.div>
           ) : null}

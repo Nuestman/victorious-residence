@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 
+import { formatDate, formatDateTime, formatTime } from "@/lib/dates";
+import type { DatePrefs } from "@/lib/settings";
 import {
   openContactInquiryAction,
   replyContactInquiryAction,
@@ -40,6 +42,7 @@ type MessagesInboxProps = {
   selectedId: string | null;
   selected: InboxListItem | null;
   thread: InboxThreadMessage[];
+  datePrefs: DatePrefs;
 };
 
 const folderTabs: Array<{ value: InquiryFolder; label: string }> = [
@@ -57,7 +60,7 @@ function preview(message: string): string {
   return trimmed.length > 90 ? `${trimmed.slice(0, 87)}…` : trimmed;
 }
 
-function formatWhen(iso: string): string {
+function formatWhen(iso: string, prefs: DatePrefs): string {
   const date = new Date(iso);
   const now = new Date();
   const sameDay =
@@ -65,12 +68,9 @@ function formatWhen(iso: string): string {
     date.getMonth() === now.getMonth() &&
     date.getDate() === now.getDate();
   if (sameDay) {
-    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return formatTime(date, prefs);
   }
-  return date.toLocaleDateString([], {
-    month: "short",
-    day: "numeric",
-  });
+  return formatDate(date, prefs);
 }
 
 function folderHref(
@@ -222,6 +222,7 @@ export function MessagesInbox({
   selectedId,
   selected,
   thread,
+  datePrefs,
 }: MessagesInboxProps) {
   return (
     <div className="flex min-h-[70vh] flex-col overflow-hidden rounded-lg border border-stone-200 bg-white lg:h-[calc(100dvh-11rem)] lg:min-h-0 lg:flex-row">
@@ -281,7 +282,7 @@ export function MessagesInbox({
                             {item.name}
                           </span>
                           <span className="shrink-0 text-[11px] text-stone-500">
-                            {formatWhen(item.createdAt)}
+                            {formatWhen(item.createdAt, datePrefs)}
                           </span>
                         </div>
                         <span
@@ -372,7 +373,7 @@ export function MessagesInbox({
                         ) : null}
                       </p>
                       <p className="text-xs text-stone-500">
-                        {new Date(message.createdAt).toLocaleString()}
+                        {formatDateTime(message.createdAt, datePrefs)}
                         {message.emailSentAt ? " · emailed" : null}
                       </p>
                     </div>

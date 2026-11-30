@@ -2,11 +2,13 @@ import { notFound } from "next/navigation";
 
 import { PortalShell } from "@/components/portal-shell";
 import { ResidentDetail } from "@/components/staff/resident-detail";
+import { datePrefsOf } from "@/lib/settings";
 import { listActiveResidences } from "@/server/admin-residence";
 import { requireAdmin } from "@/server/auth/guards";
 import { getUpgradeBedOptions } from "@/server/queries/bookings";
 import { getResidentProfile } from "@/server/queries/residents";
 import { listUniversitiesWithCampuses } from "@/server/queries/universities";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -25,9 +27,10 @@ export default async function AdminResidentDetailPage({
     notFound();
   }
 
-  const [residences, universities] = await Promise.all([
+  const [residences, universities, settings] = await Promise.all([
     listActiveResidences(),
     listUniversitiesWithCampuses(),
+    getAppSettings(),
   ]);
   const pendingBooking = profile.bookingHistory.find(
     (row) => row.paymentStatus === "PENDING",
@@ -60,13 +63,14 @@ export default async function AdminResidentDetailPage({
       role={session.user.role}
     >
       <ResidentDetail
-        reviewBasePath="/admin/reviews"
+        bookingBasePath="/admin/bookings"
         residences={residences}
         universities={universities}
         resident={profile.resident}
         activeAllocation={profile.activeAllocation}
         upgradeOptions={upgradeOptions}
         bookingHistory={profile.bookingHistory}
+        datePrefs={datePrefsOf(settings)}
       />
     </PortalShell>
   );

@@ -54,6 +54,9 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "contact_inquiry.create": "Submitted contact message",
   "contact_inquiry.status": "Updated inquiry status",
   "contact_inquiry.reply": "Replied to inquiry",
+  "booking.replaced": "Replaced unpaid application",
+  "booking.agreement_accepted": "Accepted tenancy agreement",
+  "settings.update": "Updated system settings",
 };
 
 export function auditActionLabel(action: string): string {

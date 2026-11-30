@@ -7,9 +7,11 @@ import { AvailabilityBadge } from "@/components/site/availability-badge";
 import { FadeIn, Reveal } from "@/components/site/motion";
 import { PhotoGallery } from "@/components/site/photo-gallery";
 import { formatPublicPrice } from "@/lib/booking";
+import { billingPeriodSuffix } from "@/lib/settings";
 import { auth } from "@/server/auth";
 import { defaultDestinationForRole } from "@/server/auth/roles";
 import { getPublicRoomType } from "@/server/queries/showcase";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -32,7 +34,7 @@ export default async function PublicRoomPage({ params }: RoomPageProps) {
     notFound();
   }
 
-  const session = await auth();
+  const [session, settings] = await Promise.all([auth(), getAppSettings()]);
   const images = (
     room.angles.length > 0
       ? room.angles
@@ -78,7 +80,9 @@ export default async function PublicRoomPage({ params }: RoomPageProps) {
         <AvailabilityBadge count={room.availableBeds} />
         <p className="text-2xl text-forest">
           {formatPublicPrice(room.pricePerBed)}{" "}
-          <span className="text-base text-ink/70">/ bed</span>
+          <span className="text-base text-ink/70">
+            {billingPeriodSuffix(settings.billingPeriod)}
+          </span>
         </p>
         <p className="text-sm text-ink/70">
           {room.capacity === 1

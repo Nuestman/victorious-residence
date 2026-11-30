@@ -7,10 +7,16 @@ import { PortalShell } from "@/components/portal-shell";
 import { UserAvatar } from "@/components/site/user-avatar";
 import { PaymentBalanceSummary } from "@/components/staff/payment-balance-summary";
 import { PaymentReminderButton } from "@/components/staff/payment-reminder-button";
-import { getBookingStatusDisplay, getPaymentBalance } from "@/lib/booking";
+import {
+  getBookingStatusDisplay,
+  getPaymentBalance,
+  isUnpaidApplicationExpired,
+} from "@/lib/booking";
+import { formatDateTime } from "@/lib/dates";
 import { getAdminCampusContext } from "@/server/admin-residence";
 import { expireBookingById } from "@/server/actions/bookings";
 import { requireAdmin } from "@/server/auth/guards";
+import { getAppSettings } from "@/server/settings";
 import {
   getManagerBooking,
   getUpgradeBedOptions,
@@ -18,27 +24,24 @@ import {
 
 export const instant = false;
 
-type AdminReviewDetailPageProps = {
+type AdminBookingDetailPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function AdminReviewDetailPage({
+export default async function AdminBookingDetailPage({
   params,
-}: AdminReviewDetailPageProps) {
+}: AdminBookingDetailPageProps) {
   const { id } = await params;
-  const session = await requireAdmin(`/admin/reviews/${id}`);
+  const session = await requireAdmin(`/admin/bookings/${id}`);
   const { residenceId } = await getAdminCampusContext();
+  const settings = await getAppSettings();
 
   let booking = await getManagerBooking(id);
   if (!booking || (residenceId && booking.residenceId !== residenceId)) {
     notFound();
   }
 
-  if (
-    booking.paymentStatus === "PENDING" &&
-    !booking.receiptUrl &&
-    booking.expiresAt.getTime() < Date.now()
-  ) {
+  if (isUnpaidApplicationExpired(booking)) {
     await expireBookingById(booking.id, "booking.expire_on_admin_view");
     booking = await getManagerBooking(id);
     if (!booking || (residenceId && booking.residenceId !== residenceId)) {
@@ -117,7 +120,7 @@ export default async function AdminReviewDetailPage({
                 </dt>
                 <dd className="font-medium text-ink">
                   {booking.agreementAcceptedAt
-                    ? `Accepted ${booking.agreementAcceptedAt.toLocaleString()}${
+                    ? `Accepted ${formatDateTime(booking.agreementAcceptedAt, settings)}${
                         booking.agreementVersion
                           ? ` · v${booking.agreementVersion}`
                           : ""
@@ -132,7 +135,7 @@ export default async function AdminReviewDetailPage({
                 <dd className="font-medium text-ink">
                   {booking.receiptUrl
                     ? "Held until approve / reject (deposit non-refundable)"
-                    : booking.expiresAt.toLocaleString()}
+                    : formatDateTime(booking.expiresAt, settings)}
                 </dd>
               </div>
               {booking.reviewNote ? (

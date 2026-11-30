@@ -11,7 +11,9 @@ import {
 } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
 import { getBookingStatusDisplay } from "@/lib/booking";
+import { formatDateTime } from "@/lib/dates";
 import { requireRole } from "@/server/auth/guards";
+import { getAppSettings } from "@/server/settings";
 import { db } from "@/server/db";
 import { duringRequest } from "@/server/db/request";
 import { bedSpaces, bookings, rooms } from "@/server/db/schema";
@@ -26,6 +28,7 @@ export const instant = false;
 async function ManagerContent() {
   await duringRequest();
   const session = await requireRole("MANAGER", "/manager");
+  const settings = await getAppSettings();
   const residenceId = session.user.residenceId;
 
   const bedScope = residenceId
@@ -118,9 +121,9 @@ async function ManagerContent() {
             value: occupied.value,
           },
           {
-            label: "Ready to review",
+            label: "Bookings to confirm",
             value: readyForReview.value,
-            href: "/manager/reviews",
+            href: "/manager/bookings",
             hint: `${pendingReviews.value} total pending`,
           },
           {
@@ -132,14 +135,14 @@ async function ManagerContent() {
       />
 
       <SectionCard
-        title="Ready for review"
+        title="Bookings to confirm"
         description="Deposit proofs waiting for approval or rejection."
         actions={
           <Link
-            href="/manager/reviews"
+            href="/manager/bookings"
             className="text-sm font-medium text-forest underline-offset-2 hover:underline"
           >
-            Open full queue
+            View all bookings
           </Link>
         }
       >
@@ -183,8 +186,8 @@ async function ManagerContent() {
               className: "text-right",
               cell: (row) => (
                 <PortalIconLink
-                  href={`/manager/reviews/${row.id}`}
-                  label={`Review ${row.residentName}`}
+                  href={`/manager/bookings/${row.id}`}
+                  label={`Open booking for ${row.residentName}`}
                   icon="view"
                   tone="primary"
                 />
@@ -232,7 +235,7 @@ async function ManagerContent() {
               header: "Reviewed",
               cell: (row) => (
                 <span className="text-ink/70">
-                  {row.reviewedAt ? row.reviewedAt.toLocaleString() : "—"}
+                  {row.reviewedAt ? formatDateTime(row.reviewedAt, settings) : "—"}
                 </span>
               ),
             },
@@ -242,7 +245,7 @@ async function ManagerContent() {
               className: "text-right",
               cell: (row) => (
                 <PortalIconLink
-                  href={`/manager/reviews/${row.id}`}
+                  href={`/manager/bookings/${row.id}`}
                   label={`View ${row.residentName}`}
                   icon="view"
                 />

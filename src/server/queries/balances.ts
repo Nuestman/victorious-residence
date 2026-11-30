@@ -1,6 +1,8 @@
 import { and, asc, desc, eq, gte, ne, or, sql } from "drizzle-orm";
 
 import { getPaymentBalance, parseMoneyAmount } from "@/lib/booking";
+import { formatDayMonth } from "@/lib/dates";
+import { datePrefsOf } from "@/lib/settings";
 import { db } from "@/server/db";
 import { duringRequest } from "@/server/db/request";
 import {
@@ -10,6 +12,7 @@ import {
   roomTypes,
   users,
 } from "@/server/db/schema";
+import { getAppSettings } from "@/server/settings";
 
 function startOfWeek(date: Date) {
   const value = new Date(date);
@@ -18,13 +21,6 @@ function startOfWeek(date: Date) {
   value.setHours(0, 0, 0, 0);
   value.setDate(value.getDate() + diff);
   return value;
-}
-
-function formatWeekLabel(date: Date) {
-  return date.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-  });
 }
 
 /**
@@ -129,6 +125,7 @@ export async function getPaymentsDashboard(options?: {
   residenceId?: string | null;
 }) {
   await duringRequest();
+  const settings = await getAppSettings();
 
   const residenceId = options?.residenceId ?? null;
   const activeConditions = [
@@ -213,7 +210,7 @@ export async function getPaymentsDashboard(options?: {
       }
     }
     return {
-      label: formatWeekLabel(start),
+      label: formatDayMonth(start, settings),
       total,
       isLatest: index === weekStarts.length - 1,
     };
@@ -238,6 +235,7 @@ export async function getPaymentsDashboard(options?: {
     outstandingPreview: outstanding.slice(0, 5),
     outstanding,
     recentTransactions,
+    datePrefs: datePrefsOf(settings),
   };
 }
 

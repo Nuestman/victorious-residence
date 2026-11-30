@@ -19,12 +19,14 @@ import {
   getPaymentBalance,
   type BookingClosedReason,
 } from "@/lib/booking";
+import { formatDateTime } from "@/lib/dates";
+import type { DatePrefs } from "@/lib/settings";
 import type { UniversityOption } from "@/server/queries/universities";
 
 type ResidenceOption = { id: string; name: string };
 
 type ResidentDetailProps = {
-  reviewBasePath?: string;
+  bookingBasePath?: string;
   residences: ResidenceOption[];
   universities: UniversityOption[];
   lockedResidenceId?: string | null;
@@ -84,10 +86,11 @@ type ResidentDetailProps = {
     roomLabel: string;
     roomTypeName: string;
   }>;
+  datePrefs: DatePrefs;
 };
 
 export function ResidentDetail({
-  reviewBasePath,
+  bookingBasePath,
   residences,
   universities,
   lockedResidenceId,
@@ -95,6 +98,7 @@ export function ResidentDetail({
   activeAllocation,
   upgradeOptions = [],
   bookingHistory,
+  datePrefs,
 }: ResidentDetailProps) {
   const allocationBalance = activeAllocation
     ? getPaymentBalance(activeAllocation.amount, activeAllocation.amountPaid)
@@ -256,7 +260,7 @@ export function ResidentDetail({
                   Registered
                 </dt>
                 <dd className="font-medium text-ink">
-                  {resident.createdAt.toLocaleString()}
+                  {formatDateTime(resident.createdAt, datePrefs)}
                 </dd>
               </div>
             </dl>
@@ -315,7 +319,7 @@ export function ResidentDetail({
               </p>
               <p className="text-sm text-ink/55">
                 {activeAllocation.reviewedAt
-                  ? `Approved ${activeAllocation.reviewedAt.toLocaleString()}`
+                  ? `Approved ${formatDateTime(activeAllocation.reviewedAt, datePrefs)}`
                   : "Approved"}
               </p>
             </div>
@@ -323,10 +327,10 @@ export function ResidentDetail({
               amount={activeAllocation.amount}
               amountPaid={activeAllocation.amountPaid}
             />
-            {reviewBasePath ? (
+            {bookingBasePath ? (
               <div className="flex flex-wrap items-center gap-3">
                 <PortalIconLink
-                  href={`${reviewBasePath}/${activeAllocation.bookingId}`}
+                  href={`${bookingBasePath}/${activeAllocation.bookingId}`}
                   label="Open booking"
                   icon="view"
                 />
@@ -357,7 +361,7 @@ export function ResidentDetail({
                     {row.roomTypeName} · {row.roomLabel}-{row.bedLabel}
                   </p>
                   <p className="text-xs text-ink/55">
-                    {row.createdAt.toLocaleString()}
+                    {formatDateTime(row.createdAt, datePrefs)}
                     {row.paymentReference
                       ? ` · ref ${row.paymentReference}`
                       : ""}
@@ -392,7 +396,7 @@ export function ResidentDetail({
                       amountPaid={row.amountPaid}
                       compact
                     />
-                    {reviewBasePath &&
+                    {bookingBasePath &&
                     row.paymentStatus !== "FAILED" &&
                     balance.remaining > 0 ? (
                       <PaymentReminderButton
@@ -409,9 +413,9 @@ export function ResidentDetail({
               header: "",
               className: "text-right",
               cell: (row) =>
-                reviewBasePath ? (
+                bookingBasePath ? (
                   <PortalIconLink
-                    href={`${reviewBasePath}/${row.id}`}
+                    href={`${bookingBasePath}/${row.id}`}
                     label={`Open booking ${row.roomLabel}-${row.bedLabel}`}
                     icon="view"
                   />
@@ -421,7 +425,7 @@ export function ResidentDetail({
         />
       </SectionCard>
 
-      {manageableBooking && reviewBasePath ? (
+      {manageableBooking && bookingBasePath ? (
         <SectionCard
           title="Manage booking"
           description={manageableBooking.roomSummary}

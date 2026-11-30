@@ -2,10 +2,12 @@ import { notFound } from "next/navigation";
 
 import { PortalShell } from "@/components/portal-shell";
 import { StaffDetail } from "@/components/staff/staff-detail";
+import { datePrefsOf } from "@/lib/settings";
 import { listActiveResidences } from "@/server/admin-residence";
 import { requireRole } from "@/server/auth/guards";
 import { rolesAssignableBy } from "@/server/auth/roles";
 import { getStaffMember } from "@/server/queries/staff";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -27,7 +29,10 @@ export default async function ManagerStaffEditPage({ params }: PageProps) {
     notFound();
   }
 
-  const residences = await listActiveResidences();
+  const [residences, settings] = await Promise.all([
+    listActiveResidences(),
+    getAppSettings(),
+  ]);
   const hostel = residences.filter((row) => row.id === session.user.residenceId);
   const assignableRoles = rolesAssignableBy(session.user.role);
 
@@ -45,6 +50,7 @@ export default async function ManagerStaffEditPage({ params }: PageProps) {
         residences={hostel}
         lockedResidenceId={session.user.residenceId}
         member={member}
+        datePrefs={datePrefsOf(settings)}
       />
     </PortalShell>
   );

@@ -10,7 +10,7 @@ import {
 
 import { ActionStatus } from "@/components/admin/action-status";
 import { PortalIcon } from "@/components/portal-icons";
-import { MIN_RESERVATION_DEPOSIT_GHS } from "@/lib/booking";
+import { formatPublicPrice } from "@/lib/booking";
 import { RECEIPT_MAX_BYTES, RECEIPT_MAX_LABEL } from "@/lib/receipts";
 import {
   submitPaymentProofAction,
@@ -22,6 +22,7 @@ const initialState: BookingActionState = {};
 type PaymentProofFormProps = {
   bookingId: string;
   fullAmount: string;
+  minDepositGhs: number;
 };
 
 function formatFileSize(bytes: number): string {
@@ -37,6 +38,7 @@ function formatFileSize(bytes: number): string {
 export function PaymentProofForm({
   bookingId,
   fullAmount,
+  minDepositGhs,
 }: PaymentProofFormProps) {
   const [state, formAction, pending] = useActionState(
     submitPaymentProofAction,
@@ -83,17 +85,16 @@ export function PaymentProofForm({
           name="amountPaid"
           type="number"
           inputMode="decimal"
-          min={MIN_RESERVATION_DEPOSIT_GHS}
+          min={minDepositGhs}
           max={Number(fullAmount) || undefined}
           step="0.01"
           required
-          defaultValue={MIN_RESERVATION_DEPOSIT_GHS}
+          defaultValue={minDepositGhs}
           className="w-full rounded-md border border-stone-300 px-3 py-2 text-stone-900"
         />
         <p className="text-xs text-stone-500">
-          Minimum non-refundable deposit: GHS{" "}
-          {MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}. Full bed price:{" "}
-          GHS {fullAmount}.
+          Minimum non-refundable deposit: {formatPublicPrice(minDepositGhs)}.
+          Full bed price: GHS {fullAmount}.
         </p>
       </label>
 

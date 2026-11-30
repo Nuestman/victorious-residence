@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FadeIn, Reveal } from "@/components/site/motion";
-import { MIN_RESERVATION_DEPOSIT_GHS } from "@/lib/booking";
+import { formatPublicPrice } from "@/lib/booking";
 import { getPublicShowcase } from "@/server/queries/showcase";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -12,9 +13,12 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const showcase = await getPublicShowcase();
+  const [showcase, settings] = await Promise.all([
+    getPublicShowcase(),
+    getAppSettings(),
+  ]);
   const name = showcase?.residence.name ?? "Victorious Residence";
-  const minDeposit = MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH");
+  const minDeposit = formatPublicPrice(settings.minDepositGhs);
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-10 px-4 py-12 sm:px-6">
@@ -37,7 +41,7 @@ export default async function AboutPage() {
       <Reveal as="section" className="space-y-3" delay={0.08}>
         <h2 className="font-display text-3xl">Paying for your stay</h2>
         <p className="leading-7 text-ink/80">
-          Choose a bed online, then pay a non-refundable deposit of at least GHS{" "}
+          Choose a bed online, then pay a non-refundable deposit of at least{" "}
           {minDeposit} by MoMo or bank transfer and upload your receipt. That
           deposit is what reserves your bed. A manager confirms the payment; any
           remaining balance is settled afterward.

@@ -2,11 +2,13 @@ import { notFound } from "next/navigation";
 
 import { PortalShell } from "@/components/portal-shell";
 import { ResidentDetail } from "@/components/staff/resident-detail";
+import { datePrefsOf } from "@/lib/settings";
 import { listActiveResidences } from "@/server/admin-residence";
 import { requireRole } from "@/server/auth/guards";
 import { getUpgradeBedOptions } from "@/server/queries/bookings";
 import { getResidentProfile } from "@/server/queries/residents";
 import { listUniversitiesWithCampuses } from "@/server/queries/universities";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -33,9 +35,10 @@ export default async function ManagerResidentDetailPage({
     notFound();
   }
 
-  const [residences, universities] = await Promise.all([
+  const [residences, universities, settings] = await Promise.all([
     listActiveResidences(),
     listUniversitiesWithCampuses(),
+    getAppSettings(),
   ]);
   const hostel = residences.filter((row) => row.id === session.user.residenceId);
   const pendingBooking = profile.bookingHistory.find(
@@ -69,7 +72,7 @@ export default async function ManagerResidentDetailPage({
       role={session.user.role}
     >
       <ResidentDetail
-        reviewBasePath="/manager/reviews"
+        bookingBasePath="/manager/bookings"
         residences={hostel.length > 0 ? hostel : residences}
         universities={universities}
         lockedResidenceId={session.user.residenceId}
@@ -77,6 +80,7 @@ export default async function ManagerResidentDetailPage({
         activeAllocation={profile.activeAllocation}
         upgradeOptions={upgradeOptions}
         bookingHistory={profile.bookingHistory}
+        datePrefs={datePrefsOf(settings)}
       />
     </PortalShell>
   );

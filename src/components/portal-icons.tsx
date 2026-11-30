@@ -142,6 +142,41 @@ const iconPaths: Record<PortalIconName, ReactNode> = {
       <path d="M3 18h.01" />
     </>
   ),
+  settings: (
+    <>
+      <path d="M4 6h10M18 6h2" />
+      <circle cx="16" cy="6" r="2" />
+      <path d="M4 12h2M10 12h10" />
+      <circle cx="8" cy="12" r="2" />
+      <path d="M4 18h8M16 18h4" />
+      <circle cx="14" cy="18" r="2" />
+    </>
+  ),
+  notifications: (
+    <>
+      <path d="M6 16V10a6 6 0 0 1 12 0v6" />
+      <path d="M5 16h14" />
+      <path d="M10 19a2 2 0 0 0 4 0" />
+    </>
+  ),
+  tickets: (
+    <>
+      <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" />
+      <path d="M12 7v10" />
+    </>
+  ),
+  maintenance: (
+    <>
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a6 6 0 0 1-7.9 7.9l-7 7a2.1 2.1 0 0 1-3-3l7-7a6 6 0 0 1 4.8-5.8z" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5" />
+      <path d="M12 17h.01" />
+    </>
+  ),
   home: (
     <>
       <path d="m4 11 8-7 8 7" />
@@ -256,25 +291,37 @@ export function pageIconForPath(pathname: string): PortalIconName {
   if (pathname.startsWith("/admin/occupancy")) return "occupancy";
   if (pathname.startsWith("/admin/people")) return "residents";
   if (pathname.startsWith("/admin/residents")) return "residents";
-  if (pathname.startsWith("/admin/reviews")) return "reviews";
+  if (pathname.startsWith("/admin/admins")) return "staff";
+  if (pathname.startsWith("/admin/bookings")) return "bookings";
   if (pathname.startsWith("/admin/payments")) return "payments";
   if (pathname.startsWith("/admin/balances")) return "payments";
   if (pathname.startsWith("/admin/staff")) return "staff";
   if (pathname.startsWith("/admin/inquiries")) return "inquiries";
   if (pathname.startsWith("/admin/audit")) return "audit";
+  if (pathname.startsWith("/admin/settings")) return "settings";
+  if (pathname.startsWith("/admin/maintenance")) return "maintenance";
+  if (pathname.startsWith("/admin/notifications")) return "notifications";
+  if (pathname.startsWith("/admin/help")) return "help";
   if (pathname === "/admin") return "overview";
 
-  if (pathname.startsWith("/manager/reviews")) return "reviews";
+  if (pathname.startsWith("/manager/bookings")) return "bookings";
   if (pathname.startsWith("/manager/payments")) return "payments";
   if (pathname.startsWith("/manager/balances")) return "payments";
   if (pathname.startsWith("/manager/inquiries")) return "inquiries";
   if (pathname.startsWith("/manager/people")) return "residents";
   if (pathname.startsWith("/manager/residents")) return "residents";
   if (pathname.startsWith("/manager/staff")) return "staff";
+  if (pathname.startsWith("/manager/maintenance")) return "maintenance";
+  if (pathname.startsWith("/manager/notifications")) return "notifications";
+  if (pathname.startsWith("/manager/help")) return "help";
   if (pathname === "/manager") return "overview";
 
   if (pathname.startsWith("/resident/bookings")) return "bookings";
+  if (pathname.startsWith("/resident/tickets")) return "tickets";
+  if (pathname.startsWith("/resident/notifications")) return "notifications";
+  if (pathname.startsWith("/resident/book")) return "plus";
   if (pathname.startsWith("/resident/agreement")) return "agreement";
+  if (pathname.startsWith("/resident/help")) return "help";
   if (pathname.startsWith("/resident/browse")) return "browse";
   if (pathname.startsWith("/resident/room-types")) return "roomTypes";
   if (pathname === "/resident") return "overview";

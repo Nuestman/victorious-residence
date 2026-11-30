@@ -40,7 +40,13 @@ function MenuItemContent({
   icon,
   children,
 }: {
-  icon: "profile" | "portal" | "home" | "signOut";
+  icon:
+    | "profile"
+    | "portal"
+    | "home"
+    | "settings"
+    | "notifications"
+    | "signOut";
   children: React.ReactNode;
 }) {
   return (
@@ -54,10 +60,16 @@ function MenuItemContent({
 export function UserMenu({
   user,
   portalHref,
+  settingsHref,
+  notificationsHref,
   tone = "cream",
 }: {
   user: UserMenuUser;
   portalHref?: string;
+  /** When set (admin portal), shows Settings in the account menu. */
+  settingsHref?: string;
+  /** Portal notifications page (also kept in the sidebar). */
+  notificationsHref?: string;
   tone?: "cream" | "forest";
 }) {
   const pathname = usePathname();
@@ -66,10 +78,11 @@ export function UserMenu({
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const label = roleLabel(user.role);
-
-  useEffect(() => {
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!open) {
@@ -159,6 +172,28 @@ export function UserMenu({
               >
                 <MenuItemContent icon="profile">Profile</MenuItemContent>
               </Link>
+              {notificationsHref ? (
+                <Link
+                  href={notificationsHref}
+                  role="menuitem"
+                  className="block px-3 py-2 text-sm transition hover:bg-cream"
+                  onClick={() => setOpen(false)}
+                >
+                  <MenuItemContent icon="notifications">
+                    Notifications
+                  </MenuItemContent>
+                </Link>
+              ) : null}
+              {settingsHref ? (
+                <Link
+                  href={settingsHref}
+                  role="menuitem"
+                  className="block px-3 py-2 text-sm transition hover:bg-cream"
+                  onClick={() => setOpen(false)}
+                >
+                  <MenuItemContent icon="settings">Settings</MenuItemContent>
+                </Link>
+              ) : null}
               {portalHref ? (
                 <Link
                   href={portalHref}

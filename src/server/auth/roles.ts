@@ -37,7 +37,7 @@ export function canManageResidence(
 /** Roles a manager may assign when creating/editing staff accounts. */
 export const managerAssignableRoles = ["STAFF"] as const satisfies readonly UserRole[];
 
-/** Roles an admin may assign via the staff directory (not ADMIN). */
+/** Roles an admin may assign via the hostel staff directory (not ADMIN — use People → Admins). */
 export const adminAssignableRoles = [
   "STAFF",
   "MANAGER",

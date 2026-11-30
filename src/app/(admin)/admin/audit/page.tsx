@@ -2,12 +2,14 @@ import { AuditFilters } from "@/components/admin/audit-filters";
 import { AuditLogList } from "@/components/admin/audit-log-list";
 import { SectionCard } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
+import { datePrefsOf } from "@/lib/settings";
 import { requireAdmin } from "@/server/auth/guards";
 import {
   listAuditActions,
   listAuditEntityTypes,
   listAuditLogs,
 } from "@/server/queries/audit";
+import { getAppSettings } from "@/server/settings";
 
 export const instant = false;
 
@@ -30,15 +32,17 @@ export default async function AdminAuditPage({ searchParams }: AuditPageProps) {
     action: params.action?.trim() || undefined,
   };
 
-  const [{ rows, total, limit }, entityTypes, actions] = await Promise.all([
-    listAuditLogs({
-      ...filters,
-      offset: Number.isFinite(offset) && offset > 0 ? offset : 0,
-      limit: 50,
-    }),
-    listAuditEntityTypes(),
-    listAuditActions(),
-  ]);
+  const [{ rows, total, limit }, entityTypes, actions, settings] =
+    await Promise.all([
+      listAuditLogs({
+        ...filters,
+        offset: Number.isFinite(offset) && offset > 0 ? offset : 0,
+        limit: 50,
+      }),
+      listAuditEntityTypes(),
+      listAuditActions(),
+      getAppSettings(),
+    ]);
 
   return (
     <PortalShell
@@ -65,6 +69,7 @@ export default async function AdminAuditPage({ searchParams }: AuditPageProps) {
           limit={limit}
           offset={Number.isFinite(offset) && offset > 0 ? offset : 0}
           filters={filters}
+          datePrefs={datePrefsOf(settings)}
         />
       </SectionCard>
     </PortalShell>

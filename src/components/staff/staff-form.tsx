@@ -145,7 +145,7 @@ export function StaffForm(props: StaffFormProps) {
           </label>
         ) : (
           <p className="self-end text-sm text-ink/65">
-            Residence locked to your campus.
+            Residence locked to your hostel.
           </p>
         )}
       </div>

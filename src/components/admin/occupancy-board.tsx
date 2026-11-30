@@ -24,7 +24,8 @@ export function OccupancyBoard({ rooms }: OccupancyBoardProps) {
   if (rooms.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-ink/15 bg-white px-5 py-10 text-center text-sm text-ink/60">
-        No rooms yet. Provision rooms from a room type to populate this board.
+        No rooms match these filters. Clear filters or provision rooms to
+        populate this board.
       </p>
     );
   }

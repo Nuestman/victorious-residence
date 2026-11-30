@@ -2,15 +2,16 @@
 
 Production hostel inventory, resident booking, and payment-review system.
 
-**Version:** `0.7.0` · **Stack:** Next.js · Drizzle · PostgreSQL (Neon) · Auth.js · Tailwind · Resend
+**Version:** `0.8.0` · **Stack:** Next.js · Drizzle · PostgreSQL (Neon) · Auth.js · Tailwind · Resend · Framer Motion
 
-## What's in `0.7.0`
+## What's in `0.8.0`
 
-- Full resident and staff CRUD from the People hubs
-- Staff profile pages now open as detail views, with modal edit/delete actions
-- Resident detail pages now include inline admin/manager edit/delete actions
-- Shared square hero avatar/details layout across booking, resident, and staff detail screens
-- Everything from `0.6.0` (portal IA hubs, shared UI kit, Next.js 16 Proxy, campus-scoped manager ops)
+- Centralized admin working-hostel switcher (portal header / mobile drawer); managers see a locked campus badge
+- Ghana universities + campuses for resident school affiliation (profile, people, detail)
+- Rooms hub Occupancy tab + inventory filters; richer Payments dashboard; People filters; portal breadcrumbs
+- Public pages and portal menus animated with Framer Motion
+- Migrations through `0009` (run `db:sync` + university seed migrate on each Neon branch)
+- Everything from `0.7.0` (People CRUD polish, portal IA hubs, Proxy, campus-scoped manager ops)
 
 ## Branches
 
@@ -37,6 +38,7 @@ cp .env.example .env.local
 ```bash
 npm run db:sync
 npm run db:seed
+npm run db:seed:migrate
 ```
 
 4. Start the app (local port **17017**):
@@ -66,7 +68,7 @@ Open http://localhost:17017
 | `npm run db:migrate` | Apply migrations (clean history) |
 | `npm run db:sync` | Apply / record migrations safely after `db:push` hybrids |
 | `npm run db:seed` | Seed residence, users, room types, beds |
-| `npm run db:seed:migrate` | Run idempotent content/seed migrations |
+| `npm run db:seed:migrate` | Run idempotent content/seed migrations (incl. Ghana universities) |
 | `npm run db:studio` | Drizzle Studio |
 
 ## Docs
@@ -78,4 +80,4 @@ Open http://localhost:17017
 - [`docs/proposed-invoice.md`](./docs/proposed-invoice.md) — commercial terms
 - [`docs/training-checklist.md`](./docs/training-checklist.md) — staff go-live checklist
 - [`docs/public-showcase-design.md`](./docs/public-showcase-design.md) — public site design notes
-- [`docs/social-profile-copy.md`](./docs/social-profile-copy.md) — social bios / About copy
+- [`docs/local-development.md`](./docs/local-development.md) — Git + Neon development workflow

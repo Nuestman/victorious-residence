@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { and, count, eq } from "drizzle-orm";
 
-import { ResidenceSwitcher } from "@/components/admin/residence-switcher";
 import {
   DashboardStats,
   PortalTable,
@@ -9,10 +8,7 @@ import {
   StatusPill,
 } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
-import {
-  listActiveResidences,
-  resolveAdminWorkingResidenceId,
-} from "@/server/admin-residence";
+import { getAdminHostelContext } from "@/server/admin-residence";
 import { requireAdmin } from "@/server/auth/guards";
 import { db } from "@/server/db";
 import { bedSpaces, bookings, rooms, roomTypes, users } from "@/server/db/schema";
@@ -23,8 +19,7 @@ export const instant = false;
 
 export default async function AdminHomePage() {
   const session = await requireAdmin("/admin");
-  const residences = await listActiveResidences();
-  const residenceId = await resolveAdminWorkingResidenceId();
+  const { residenceId } = await getAdminHostelContext();
 
   const [typeCount] = residenceId
     ? await db
@@ -74,25 +69,15 @@ export default async function AdminHomePage() {
   );
   const newMessages = await countNewContactInquiries();
 
-  const workingName =
-    residences.find((row) => row.id === residenceId)?.name ?? null;
-
   return (
     <PortalShell
       title="Admin overview"
-      description="Campus health, inventory, and next actions."
+      description="Hostel health, inventory, and next actions for the working hostel."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <ResidenceSwitcher residences={residences} selectedId={residenceId} />
-      {workingName ? (
-        <p className="text-sm text-ink/65">
-          Dashboard for <strong className="text-ink">{workingName}</strong>
-        </p>
-      ) : null}
-
       <DashboardStats
         stats={[
           {
@@ -108,10 +93,10 @@ export default async function AdminHomePage() {
           {
             label: "Available beds",
             value: availableBeds.value,
-            href: "/admin/occupancy",
+            href: "/admin/rooms?tab=occupancy",
           },
           {
-            label: "Campus users",
+            label: "Hostel users",
             value: userCount.value,
             href: "/admin/people",
           },
@@ -131,10 +116,10 @@ export default async function AdminHomePage() {
 
       <SectionCard
         title="Availability by type"
-        description="Live bed counts for the selected campus."
+        description="Live bed counts for the working hostel."
         actions={
           <Link
-            href="/admin/occupancy"
+            href="/admin/rooms?tab=occupancy"
             className="text-sm font-medium text-forest underline-offset-2 hover:underline"
           >
             Open occupancy
@@ -144,7 +129,7 @@ export default async function AdminHomePage() {
         <PortalTable
           rows={availability}
           rowKey={(row) => row.id}
-          empty="No room types with inventory for this campus yet."
+          empty="No room types with inventory for this hostel yet."
           columns={[
             {
               key: "name",
@@ -190,7 +175,7 @@ export default async function AdminHomePage() {
             {
               href: "/admin/residences",
               label: "Residences",
-              hint: "Campuses & showcase",
+              hint: "Hostels & showcase",
             },
             {
               href: "/admin/rooms",

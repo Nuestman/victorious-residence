@@ -259,6 +259,12 @@ async function seed() {
     });
   }
 
+  const { seedGhanaUniversities } = await import("./seed-universities");
+  const uniSeed = await seedGhanaUniversities(db);
+  console.log(
+    `Universities: ${uniSeed.universities} institutions, ${uniSeed.campuses} campuses (insert-only).`,
+  );
+
   console.log("Bootstrap seed complete (no overwrites of existing content).");
   console.log("Run `npm run db:seed:migrate` for incremental data migrations.");
   console.log("Demo logins (password: ChangeMe123!):");

@@ -45,9 +45,11 @@ Optional Resend keys work the same as staging.
 ```bash
 npm run db:sync
 npm run db:seed
-# optional content fixes:
+# content / reference data (Ghana universities + campuses, etc.):
 npm run db:seed:migrate
 ```
+
+Schema through **`0009_universities_and_campuses`** is required for resident school fields. If `db:sync` reports pending migrations after pulling `0.8.0+`, run it again on this Neon branch before testing profile/people forms.
 
 5. Run the app:
 

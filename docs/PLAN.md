@@ -7,7 +7,7 @@
 
 ---
 
-## Progress (as of 2026-11-29 · app `0.7.0`)
+## Progress (as of 2026-11-30 · app `0.8.0`)
 
 ### Done — Phase 0 Foundation
 - [x] Next.js + TypeScript + Tailwind app scaffold
@@ -22,7 +22,7 @@
 ### Done — Phase 1 Inventory CMS
 - [x] Admin RoomType CRUD (create / edit / deactivate) — `/admin/rooms` (types tab; legacy `/admin/room-types`)
 - [x] Bulk provision N rooms of a type (auto-create bed spaces by capacity) — `/admin/rooms` (provision tab)
-- [x] Occupancy board (room → bed matrix) — `/admin/occupancy`
+- [x] Occupancy board (room → bed matrix) — `/admin/rooms?tab=occupancy` (legacy `/admin/occupancy`)
 - [x] Shared availability / occupancy query helpers — `src/server/queries/availability.ts`
 
 ### Done — Phase 2 Resident booking
@@ -53,6 +53,7 @@
 - [x] Shared portal UI kit + IA hubs; resident Browse vs Overview (`0.6.0`)
 - [x] Full resident/staff CRUD from People hubs + profile-style detail actions (`0.7.0`)
 - [x] Next.js 16 Proxy (`src/proxy.ts`) replacing deprecated middleware
+- [x] Centralized admin working-hostel switcher; Ghana universities/campuses; Rooms/People/Payments hub polish; Framer Motion public motion (`0.8.0`)
 - [ ] Soft launch UAT with Victorious management
 - [ ] Change demo passwords / production secrets hygiene
 - Deferred (scale later): S3/Vercel Blob for receipts / avatars / ID cards — **data URLs for launch**
@@ -268,27 +269,30 @@ Unpaid applications (no deposit) close after abandon window; deposit reservation
 - [x] Cancel/upgrade, ID card uploads, branding (`0.5.0`)  
 - [x] Portal IA hubs + UI kit + Proxy migration (`0.6.0`)  
 - [x] People CRUD polish, resident edit flows, staff detail actions (`0.7.0`)  
+- [x] Working-hostel chrome switcher; universities/campuses; hub filters/dashboards; public Framer Motion (`0.8.0`)  
 - [ ] Soft launch UAT → December intake  
 - Deferred: object-storage receipts, broader automated access-control suite  
 
 ### Phase 5 — Campuses & staff (P0 on [ROADMAP.md](./ROADMAP.md)) ✅
 
 - [x] Admin residences CRUD (`/admin/residences`)  
-- [x] Admin working-campus switcher (inventory scoped per residence)  
+- [x] Admin working-campus switcher (chrome-level; inventory and people scoped per residence)  
 - [x] `STAFF` role + staff directory for admin and manager  
 - [x] Role rules: manager/admin CRUD staff; only admin assigns `MANAGER`  
 - [x] Seed demo staff user; stop primary-residence-only helpers  
 
-### Phase 6 — Ops polish (through `0.7.0`)
+### Phase 6 — Ops polish (through `0.8.0`)
 
 - [x] Deposit reservation + balance tracking + payment reminder email  
 - [x] Admin audit trail UI  
 - [x] Cancel residence / upgrade room  
 - [x] Resident ID card photos  
 - [x] Brand assets in UI + email  
-- [x] Portal hubs (People / Rooms / Payments / Browse) + shared UI kit  
+- [x] Portal hubs (People / Rooms / Payments / Browse) + shared UI kit + breadcrumbs  
 - [x] Next.js Proxy; manager campus scoping on reviews/overview  
 - [x] Full resident/staff CRUD from People hubs; detail-page edit/delete actions  
+- [x] Centralized working-hostel context; Ghana universities/campuses; Rooms Occupancy tab + filters; Payments dashboard; People filters  
+- [x] Public-site Framer Motion + menu AnimatePresence  
 - [ ] Soft-launch UAT / secret hygiene (ROADMAP P1)  
 
 ---
@@ -336,4 +340,4 @@ RETURNING *;
 2. ~~`drizzle.config.ts` + full schema~~ ✅  
 3. ~~Migration + seed~~ ✅  
 4. ~~Auth + role Proxy~~ ✅  
-5. ~~Admin CMS~~ ✅ → ~~Resident booking~~ ✅ → ~~Manager review~~ ✅ → ~~Hardening~~ ✅ → ~~Campuses & staff~~ ✅ → **UAT / ROADMAP P1+** (`0.7.0` shipped)
+5. ~~Admin CMS~~ ✅ → ~~Resident booking~~ ✅ → ~~Manager review~~ ✅ → ~~Hardening~~ ✅ → ~~Campuses & staff~~ ✅ → **UAT / ROADMAP P1+** (`0.8.0` shipped)

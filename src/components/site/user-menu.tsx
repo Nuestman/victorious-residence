@@ -1,11 +1,13 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { PortalIcon } from "@/components/portal-icons";
+import { ease } from "@/components/site/motion";
 import type { UserRole } from "@/server/db/schema";
 
 import { UserAvatar } from "./user-avatar";
@@ -62,6 +64,7 @@ export function UserMenu({
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
   const label = roleLabel(user.role);
 
   useEffect(() => {
@@ -99,72 +102,87 @@ export function UserMenu({
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        className={`flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 ${triggerClass}`}
+        className={`flex cursor-pointer items-center gap-2 rounded-full border py-1 pr-3 pl-1 transition ${triggerClass}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={`${user.name} account menu`}
+        title={`${user.name} account menu`}
         onClick={() => setOpen((value) => !value)}
       >
         <UserAvatar name={user.name} imageUrl={user.imageUrl} />
         <span className="hidden max-w-36 truncate text-sm font-medium sm:inline">
           {user.name}
         </span>
-        <PortalIcon
-          name="chevronDown"
-          className={`h-4 w-4 shrink-0 ${tone === "forest" ? "text-cream/80" : "text-ink/50"}`}
-        />
-      </button>
-      {open ? (
-        <div
-          id={menuId}
-          role="menu"
-          className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-lg border border-ink/10 bg-white text-ink shadow-lg"
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.2, ease }}
+          className="inline-flex"
         >
-          <div className="flex items-center gap-3 border-b border-ink/10 px-3 py-3">
-            <UserAvatar
-              name={user.name}
-              imageUrl={user.imageUrl}
-              size="md"
-            />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{user.name}</p>
-              <p className="truncate text-xs text-ink/60">{user.email}</p>
-              <p className="text-xs tracking-wide text-brass uppercase">{label}</p>
+          <PortalIcon
+            name="chevronDown"
+            className={`h-4 w-4 shrink-0 ${tone === "forest" ? "text-cream/80" : "text-ink/50"}`}
+          />
+        </motion.span>
+      </button>
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            id={menuId}
+            role="menu"
+            initial={reduce ? false : { opacity: 0, y: -6, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? undefined : { opacity: 0, y: -6, scale: 0.96 }}
+            transition={{ duration: 0.2, ease }}
+            className="absolute right-0 z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-lg border border-ink/10 bg-white text-ink shadow-lg"
+          >
+            <div className="flex items-center gap-3 border-b border-ink/10 px-3 py-3">
+              <UserAvatar
+                name={user.name}
+                imageUrl={user.imageUrl}
+                size="md"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{user.name}</p>
+                <p className="truncate text-xs text-ink/60">{user.email}</p>
+                <p className="text-xs tracking-wide text-brass uppercase">
+                  {label}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="py-1">
-            <Link
-              href="/profile"
-              role="menuitem"
-              className="block px-3 py-2 text-sm hover:bg-cream"
-              onClick={() => setOpen(false)}
-            >
-              <MenuItemContent icon="profile">Profile</MenuItemContent>
-            </Link>
-            {portalHref ? (
+            <div className="py-1">
               <Link
-                href={portalHref}
+                href="/profile"
                 role="menuitem"
-                className="block px-3 py-2 text-sm hover:bg-cream"
+                className="block px-3 py-2 text-sm transition hover:bg-cream"
                 onClick={() => setOpen(false)}
               >
-                <MenuItemContent icon="portal">Open portal</MenuItemContent>
+                <MenuItemContent icon="profile">Profile</MenuItemContent>
               </Link>
-            ) : (
-              <Link
-                href="/"
-                role="menuitem"
-                className="block px-3 py-2 text-sm hover:bg-cream"
-                onClick={() => setOpen(false)}
-              >
-                <MenuItemContent icon="home">Public site</MenuItemContent>
-              </Link>
-            )}
-            <SignOutButton className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-cream" />
-          </div>
-        </div>
-      ) : null}
+              {portalHref ? (
+                <Link
+                  href={portalHref}
+                  role="menuitem"
+                  className="block px-3 py-2 text-sm transition hover:bg-cream"
+                  onClick={() => setOpen(false)}
+                >
+                  <MenuItemContent icon="portal">Open portal</MenuItemContent>
+                </Link>
+              ) : (
+                <Link
+                  href="/"
+                  role="menuitem"
+                  className="block px-3 py-2 text-sm transition hover:bg-cream"
+                  onClick={() => setOpen(false)}
+                >
+                  <MenuItemContent icon="home">Public site</MenuItemContent>
+                </Link>
+              )}
+              <SignOutButton className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-left text-sm transition hover:bg-cream" />
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

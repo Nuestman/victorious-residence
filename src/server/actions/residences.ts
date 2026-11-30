@@ -54,9 +54,12 @@ function revalidateResidencePaths() {
   revalidatePath("/admin/rooms");
   revalidatePath("/admin/room-types");
   revalidatePath("/admin/provision");
-  revalidatePath("/admin/occupancy");
   revalidatePath("/admin/people");
   revalidatePath("/admin/staff");
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin/balances");
+  revalidatePath("/admin/inquiries");
+  revalidatePath("/admin/audit");
   revalidatePath("/");
   revalidatePath("/resident");
   revalidatePath("/resident/browse");

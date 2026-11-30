@@ -8,9 +8,22 @@ export type DashboardStat = {
   href?: string;
 };
 
+const desktopColsClass: Record<number, string> = {
+  1: "lg:grid-cols-1",
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+  6: "lg:grid-cols-6",
+  7: "lg:grid-cols-7",
+  8: "lg:grid-cols-8",
+};
+
 export function DashboardStats({ stats }: { stats: DashboardStat[] }) {
+  const cols = desktopColsClass[Math.min(Math.max(stats.length, 1), 8)] ?? "lg:grid-cols-4";
+
   return (
-    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    <section className={`grid grid-cols-2 gap-3 ${cols}`}>
       {stats.map((stat) => {
         const body = (
           <>

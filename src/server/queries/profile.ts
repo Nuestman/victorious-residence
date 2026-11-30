@@ -2,7 +2,12 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/server/db";
 import { duringRequest } from "@/server/db/request";
-import { residences, users } from "@/server/db/schema";
+import {
+  residences,
+  universities,
+  universityCampuses,
+  users,
+} from "@/server/db/schema";
 
 export async function getUserProfile(userId: string) {
   await duringRequest();
@@ -24,11 +29,22 @@ export async function getUserProfile(userId: string) {
       role: users.role,
       residenceId: users.residenceId,
       residenceName: residences.name,
+      universityId: users.universityId,
+      universityCampusId: users.universityCampusId,
+      universityName: universities.name,
+      universityShortName: universities.shortName,
+      universityCampusName: universityCampuses.name,
+      universityCampusTown: universityCampuses.town,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
     })
     .from(users)
     .leftJoin(residences, eq(users.residenceId, residences.id))
+    .leftJoin(universities, eq(users.universityId, universities.id))
+    .leftJoin(
+      universityCampuses,
+      eq(users.universityCampusId, universityCampuses.id),
+    )
     .where(eq(users.id, userId))
     .limit(1);
 

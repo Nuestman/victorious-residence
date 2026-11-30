@@ -13,6 +13,36 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Object-storage receipts / avatars / ID cards when scaling (kept as Postgres data URLs for launch)
 - Remaining ROADMAP P1–P3 items
 
+## [0.8.0] - 2026-11-30
+
+### Added
+
+- Centralized admin **working hostel** switcher in portal chrome (header on desktop; mobile drawer above the version footer); managers see a locked campus badge
+- Ghana **universities + campuses** schema, seed data, and resident school/campus fields on profile, people forms, and resident detail
+- Portal **breadcrumbs** for nested admin / manager / resident routes
+- Rooms hub **Occupancy** tab (types | provision | occupancy) with inventory filters; room edit form and delete inventory actions
+- People hub **search / allocation / bookings / role** filters (admin + manager)
+- Payments hub **dashboard** (collections summary + transactions table) alongside outstanding balances
+- Public-site **Framer Motion** kit (`Reveal`, `Stagger`, hero entrance) across home, rooms, facilities, gallery, about, contact, and room detail
+- Menu open/close motion via Framer Motion (`AnimatePresence`) for public mobile nav, user badge, campus switcher, and portal drawer
+
+### Changed
+
+- Admin People / Rooms / Payments / Occupancy / Overview all read and write against the cookie-backed working hostel (creates lock to that campus)
+- Occupancy board lives under `/admin/rooms?tab=occupancy` (standalone occupancy route still works as a thin view)
+- Campus switcher open state matches the user-badge dropdown (cream panel, check mark, pill trigger)
+- Title-case headings and button labels via global base styles
+
+### Fixed
+
+- Admin campus context no longer requires switching on every page before lists and actions apply
+
+### Migrations
+
+- `0007_rooms_sort_order` / `0008_drop_rooms_sort_order` (transient sort-order experiment; net no room sort column)
+- `0009_universities_and_campuses` — `universities`, `university_campuses`, and user FKs  
+  Run `npm run db:sync` (and `npm run db:seed:migrate` for university seed) on each Neon branch after deploy
+
 ## [0.7.0] - 2026-11-29
 
 ### Added
@@ -197,7 +227,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Project proposal, invoice draft, and architecture plan
 - Environment template (`.env.example`)
 
-[Unreleased]: https://github.com/Nuestman/victorious-residence/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Nuestman/victorious-residence/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Nuestman/victorious-residence/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Nuestman/victorious-residence/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Nuestman/victorious-residence/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Nuestman/victorious-residence/compare/v0.4.0...v0.5.0

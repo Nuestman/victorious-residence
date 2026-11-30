@@ -29,6 +29,7 @@ export function PhotoGallery({ images }: { images: GalleryImage[] }) {
               key={image.src}
               type="button"
               aria-label={image.alt}
+              title={image.alt}
               onClick={() => setActive(index)}
               className={
                 index === active

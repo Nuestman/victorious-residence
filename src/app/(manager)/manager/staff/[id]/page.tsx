@@ -28,22 +28,21 @@ export default async function ManagerStaffEditPage({ params }: PageProps) {
   }
 
   const residences = await listActiveResidences();
-  const campus = residences.filter((row) => row.id === session.user.residenceId);
+  const hostel = residences.filter((row) => row.id === session.user.residenceId);
   const assignableRoles = rolesAssignableBy(session.user.role);
 
   return (
     <PortalShell
-      title={member.fullName}
-      description="Staff profile for your campus."
+      title="Staff profile"
+      description="Account settings for your hostel."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
       role={session.user.role}
     >
       <StaffDetail
-        listHref="/manager/people?tab=staff"
         assignableRoles={assignableRoles}
-        residences={campus}
+        residences={hostel}
         lockedResidenceId={session.user.residenceId}
         member={member}
       />

@@ -75,6 +75,7 @@ export function PortalModal({
             onClick={onClose}
             className="shrink-0 rounded-md border border-ink/15 p-2 text-ink hover:bg-cream"
             aria-label="Close"
+            title="Close"
           >
             <PortalIcon name="close" className="h-4 w-4" />
           </button>

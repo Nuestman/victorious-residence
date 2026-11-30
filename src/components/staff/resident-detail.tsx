@@ -16,13 +16,14 @@ import { PaymentBalanceSummary } from "@/components/staff/payment-balance-summar
 import { PaymentReminderButton } from "@/components/staff/payment-reminder-button";
 import { ResidentForm } from "@/components/staff/resident-form";
 import { getPaymentBalance } from "@/lib/booking";
+import type { UniversityOption } from "@/server/queries/universities";
 
 type ResidenceOption = { id: string; name: string };
 
 type ResidentDetailProps = {
-  listHref: string;
   reviewBasePath?: string;
   residences: ResidenceOption[];
+  universities: UniversityOption[];
   lockedResidenceId?: string | null;
   resident: {
     id: string;
@@ -30,6 +31,13 @@ type ResidentDetailProps = {
     email: string;
     phone: string | null;
     residenceId: string | null;
+    residenceName?: string | null;
+    universityId?: string | null;
+    universityName?: string | null;
+    universityShortName?: string | null;
+    universityCampusId?: string | null;
+    universityCampusName?: string | null;
+    universityCampusTown?: string | null;
     nationalId?: string | null;
     nationalIdImageUrl?: string | null;
     studentId?: string | null;
@@ -84,9 +92,9 @@ const statusLabel = {
 } as const;
 
 export function ResidentDetail({
-  listHref,
   reviewBasePath,
   residences,
+  universities,
   lockedResidenceId,
   resident,
   activeAllocation,
@@ -97,37 +105,40 @@ export function ResidentDetail({
     ? getPaymentBalance(activeAllocation.amount, activeAllocation.amountPaid)
     : null;
 
+  const schoolLabel = resident.universityShortName
+    ? `${resident.universityShortName} — ${resident.universityName}`
+    : (resident.universityName ?? null);
+  const campusLabel = resident.universityCampusName
+    ? resident.universityCampusTown
+      ? `${resident.universityCampusName} (${resident.universityCampusTown})`
+      : resident.universityCampusName
+    : null;
+
   return (
     <div className="space-y-8">
-      <Link
-        href={listHref}
-        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-      >
-        Back to residents
-      </Link>
-
-      <SectionCard title="Profile">
-        <div className="grid items-stretch gap-4 md:grid-cols-3">
-          <div className="relative aspect-square overflow-hidden rounded-2xl bg-cream md:col-span-1">
+      <SectionCard>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+          <div className="relative mx-auto aspect-square w-full max-w-md shrink-0 overflow-hidden rounded-2xl bg-cream sm:mx-0 lg:w-80 lg:max-w-none xl:w-96">
             <UserAvatar
               name={resident.fullName}
               imageUrl={resident.avatarUrl}
               fill="cover"
             />
           </div>
-          <div className="relative flex flex-col justify-center rounded-2xl border border-ink/10 bg-white px-5 py-5 sm:px-6 md:col-span-2">
-            <div className="absolute top-4 right-4 flex items-center gap-2">
+          <div className="relative min-w-0 flex-1 rounded-2xl border border-ink/10 bg-white px-5 py-5 sm:px-6">
+            <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
               <CreateModal
                 iconOnly
                 icon="edit"
                 label="Edit resident"
                 title="Edit resident"
-                description="Update contact details, IDs, campus, or password."
+                description="Update contact details, school, hostel, or password."
                 size="lg"
               >
                 <ResidentForm
                   mode="edit"
                   residences={residences}
+                  universities={universities}
                   lockedResidenceId={lockedResidenceId}
                   resident={resident}
                 />
@@ -139,15 +150,23 @@ export function ResidentDetail({
               />
             </div>
             <div className="space-y-2 border-b border-ink/10 pr-20 pb-5">
-              <p className="font-display text-4xl leading-tight text-ink sm:text-5xl">
+              <h2 className="font-display text-3xl leading-tight break-words text-ink sm:text-4xl lg:text-5xl">
                 {resident.fullName}
-              </p>
-              <p className="text-lg text-ink/60 sm:text-xl">
+              </h2>
+              <p className="text-base break-words text-ink/60 sm:text-lg lg:text-xl">
                 {resident.email}
                 {resident.phone ? ` · ${resident.phone}` : ""}
               </p>
             </div>
             <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+              <div className="space-y-1">
+                <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                  Hostel
+                </dt>
+                <dd className="font-medium break-words text-ink">
+                  {resident.residenceName ?? "—"}
+                </dd>
+              </div>
               <div className="space-y-1">
                 <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
                   Phone
@@ -156,9 +175,25 @@ export function ResidentDetail({
               </div>
               <div className="space-y-1">
                 <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                  School / university
+                </dt>
+                <dd className="font-medium break-words text-ink">
+                  {schoolLabel ?? "—"}
+                </dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                  University campus
+                </dt>
+                <dd className="font-medium break-words text-ink">
+                  {campusLabel ?? "—"}
+                </dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
                   Hometown
                 </dt>
-                <dd className="font-medium text-ink">
+                <dd className="font-medium break-words text-ink">
                   {resident.hometown ?? "—"}
                 </dd>
               </div>
@@ -166,7 +201,7 @@ export function ResidentDetail({
                 <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
                   National ID
                 </dt>
-                <dd className="font-medium text-ink">
+                <dd className="font-medium break-words text-ink">
                   {resident.nationalId ?? "—"}
                 </dd>
               </div>
@@ -174,7 +209,7 @@ export function ResidentDetail({
                 <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
                   Student ID
                 </dt>
-                <dd className="font-medium text-ink">
+                <dd className="font-medium break-words text-ink">
                   {resident.studentId ?? "—"}
                 </dd>
               </div>
@@ -182,7 +217,7 @@ export function ResidentDetail({
                 <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
                   Emergency contact
                 </dt>
-                <dd className="font-medium text-ink">
+                <dd className="font-medium break-words text-ink">
                   {resident.emergencyContactName ||
                   resident.emergencyContactPhone
                     ? [
@@ -194,7 +229,7 @@ export function ResidentDetail({
                     : "—"}
                 </dd>
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1 sm:col-span-2">
                 <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
                   Registered
                 </dt>

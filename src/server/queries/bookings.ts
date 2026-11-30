@@ -151,7 +151,7 @@ export async function getUpgradeBedOptions(
         eq(bedSpaces.status, "AVAILABLE"),
       ),
     )
-    .orderBy(roomTypes.sortOrder, rooms.label, bedSpaces.label);
+    .orderBy(roomTypes.sortOrder, rooms.floor, rooms.label, bedSpaces.label);
 
   if (!excludeBedSpaceId) {
     return rows;

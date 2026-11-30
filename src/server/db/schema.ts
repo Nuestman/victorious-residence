@@ -33,6 +33,13 @@ export const paymentStatusEnum = pgEnum("payment_status", [
   "FAILED",
 ]);
 
+/** Why a booking ended in FAILED (cancel vs expire vs staff reject). */
+export const bookingClosedReasonEnum = pgEnum("booking_closed_reason", [
+  "CANCELLED",
+  "EXPIRED",
+  "REJECTED",
+]);
+
 export const residenceMediaKindEnum = pgEnum("residence_media_kind", [
   "EXTERIOR",
   "FACILITY",
@@ -150,6 +157,11 @@ export const users = pgTable(
       () => universityCampuses.id,
       { onDelete: "set null" },
     ),
+    /** Resident house-rules / tenancy agreement acceptance (portal reference + login gate). */
+    houseRulesAcceptedAt: timestamp("house_rules_accepted_at", {
+      withTimezone: true,
+    }),
+    houseRulesVersion: text("house_rules_version"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -329,6 +341,14 @@ export const bookings = pgTable(
       .notNull()
       .default("PENDING"),
     receiptUrl: text("receipt_url"),
+    /** When the resident accepted the current tenancy agreement (required before deposit). */
+    agreementAcceptedAt: timestamp("agreement_accepted_at", {
+      withTimezone: true,
+    }),
+    /** Version string of the agreement that was accepted. */
+    agreementVersion: text("agreement_version"),
+    /** Set when payment_status becomes FAILED. */
+    closedReason: bookingClosedReasonEnum("closed_reason"),
     /** Soft abandon deadline for unpaid applications (no inventory lock). */
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     reviewedById: uuid("reviewed_by_id").references(() => users.id, {

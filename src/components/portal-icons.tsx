@@ -116,6 +116,13 @@ const iconPaths: Record<PortalIconName, ReactNode> = {
       <path d="M8 15h.01M12 15h.01M16 15h.01" />
     </>
   ),
+  agreement: (
+    <>
+      <path d="M8 3h7l4 4v14H8z" />
+      <path d="M15 3v4h4" />
+      <path d="M11 12h5M11 16h5M11 8h1" />
+    </>
+  ),
   payments: (
     <>
       <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -249,6 +256,7 @@ export function pageIconForPath(pathname: string): PortalIconName {
   if (pathname.startsWith("/admin/occupancy")) return "occupancy";
   if (pathname.startsWith("/admin/people")) return "residents";
   if (pathname.startsWith("/admin/residents")) return "residents";
+  if (pathname.startsWith("/admin/reviews")) return "reviews";
   if (pathname.startsWith("/admin/payments")) return "payments";
   if (pathname.startsWith("/admin/balances")) return "payments";
   if (pathname.startsWith("/admin/staff")) return "staff";
@@ -266,6 +274,7 @@ export function pageIconForPath(pathname: string): PortalIconName {
   if (pathname === "/manager") return "overview";
 
   if (pathname.startsWith("/resident/bookings")) return "bookings";
+  if (pathname.startsWith("/resident/agreement")) return "agreement";
   if (pathname.startsWith("/resident/browse")) return "browse";
   if (pathname.startsWith("/resident/room-types")) return "roomTypes";
   if (pathname === "/resident") return "overview";

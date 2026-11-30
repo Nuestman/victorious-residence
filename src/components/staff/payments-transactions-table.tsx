@@ -1,11 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { StatusPill } from "@/components/portal";
+import { PortalIconLink, StatusPill } from "@/components/portal";
 import { UserAvatar } from "@/components/site/user-avatar";
-import { formatPublicPrice, getPaymentBalance } from "@/lib/booking";
+import {
+  formatPublicPrice,
+  getBookingStatusDisplay,
+  getPaymentBalance,
+  type BookingClosedReason,
+} from "@/lib/booking";
 
 type TransactionRow = {
   id: string;
@@ -14,6 +18,8 @@ type TransactionRow = {
   paymentStatus: "PENDING" | "SUCCESS" | "FAILED";
   paymentReference: string | null;
   receiptUrl: string | null;
+  closedReason?: BookingClosedReason | null;
+  reviewNote?: string | null;
   reviewedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -152,30 +158,29 @@ export function PaymentsTransactionsTable({
                       {formatPublicPrice(balance.paid || balance.full)}
                     </td>
                     <td className="px-2 py-3">
-                      <StatusPill
-                        tone={
+                      {(() => {
+                        const status = getBookingStatusDisplay({
+                          paymentStatus: row.paymentStatus,
+                          closedReason: row.closedReason,
+                          reviewNote: row.reviewNote,
+                          hasDepositProof: Boolean(row.receiptUrl),
+                        });
+                        const label =
                           row.paymentStatus === "SUCCESS"
-                            ? "ok"
-                            : row.paymentStatus === "FAILED"
-                              ? "danger"
-                              : "warn"
-                        }
-                      >
-                        {row.paymentStatus === "SUCCESS"
-                          ? "Completed"
-                          : row.paymentStatus === "PENDING"
-                            ? "Pending"
-                            : row.paymentStatus}
-                      </StatusPill>
+                            ? "Completed"
+                            : status.label;
+                        return (
+                          <StatusPill tone={status.tone}>{label}</StatusPill>
+                        );
+                      })()}
                     </td>
                     <td className="px-2 py-3 text-right">
                       <div className="flex flex-col items-end gap-1">
-                        <Link
+                        <PortalIconLink
                           href={`${reviewBasePath}/${row.id}`}
-                          className="font-medium text-forest underline-offset-2 hover:underline"
-                        >
-                          Open
-                        </Link>
+                          label={`Open booking for ${row.residentName}`}
+                          icon="view"
+                        />
                         {row.receiptUrl?.startsWith("data:image/") ? (
                           <a
                             href={row.receiptUrl}

@@ -9,12 +9,12 @@ import { RoomInventoryFilters } from "@/components/admin/room-inventory-filters"
 import { RoomTypeForm } from "@/components/admin/room-type-form";
 import {
   CreateModal,
+  PortalIconLink,
   PortalTable,
   SectionCard,
   SegmentedTabs,
   StatusPill,
 } from "@/components/portal";
-import { PortalIcon } from "@/components/portal-icons";
 import { PortalShell } from "@/components/portal-shell";
 import { getAdminHostelContext } from "@/server/admin-residence";
 import { getNextRoomTypeSortOrder } from "@/server/actions/inventory";
@@ -366,14 +366,11 @@ export default async function AdminRoomsPage({ searchParams }: RoomsPageProps) {
                       className: "text-right",
                       cell: (row) => (
                         <div className="flex items-center justify-end gap-2">
-                          <Link
+                          <PortalIconLink
                             href={`/admin/room-types/${row.id}`}
-                            aria-label={`View ${row.name}`}
-                            title={`View ${row.name}`}
-                            className="inline-flex items-center justify-center rounded-md border border-ink/15 bg-white p-2 text-ink hover:bg-cream"
-                          >
-                            <PortalIcon name="view" className="h-4 w-4" />
-                          </Link>
+                            label={`View ${row.name}`}
+                            icon="view"
+                          />
                           <CreateModal
                             iconOnly
                             icon="edit"

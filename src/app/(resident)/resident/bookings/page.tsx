@@ -1,27 +1,17 @@
 import Link from "next/link";
 
 import {
+  PortalIconLink,
   PortalTable,
   SectionCard,
   StatusPill,
 } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
+import { getBookingStatusDisplay } from "@/lib/booking";
 import { requireRole } from "@/server/auth/guards";
 import { getResidentBookings } from "@/server/queries/bookings";
 
 export const instant = false;
-
-const statusTone = {
-  PENDING: "warn",
-  SUCCESS: "ok",
-  FAILED: "danger",
-} as const;
-
-const statusLabel = {
-  PENDING: "Pending payment",
-  SUCCESS: "Approved",
-  FAILED: "Failed / expired",
-} as const;
 
 export default async function ResidentBookingsPage() {
   const session = await requireRole("RESIDENT", "/resident/bookings");
@@ -67,11 +57,17 @@ export default async function ResidentBookingsPage() {
             {
               key: "status",
               header: "Status",
-              cell: (row) => (
-                <StatusPill tone={statusTone[row.paymentStatus]}>
-                  {statusLabel[row.paymentStatus]}
-                </StatusPill>
-              ),
+              cell: (row) => {
+                const status = getBookingStatusDisplay({
+                  paymentStatus: row.paymentStatus,
+                  closedReason: row.closedReason,
+                  reviewNote: row.reviewNote,
+                  hasDepositProof: Boolean(row.receiptUrl),
+                });
+                return (
+                  <StatusPill tone={status.tone}>{status.label}</StatusPill>
+                );
+              },
             },
             {
               key: "amount",
@@ -97,12 +93,11 @@ export default async function ResidentBookingsPage() {
               header: "",
               className: "text-right",
               cell: (row) => (
-                <Link
+                <PortalIconLink
                   href={`/resident/bookings/${row.id}`}
-                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                >
-                  View
-                </Link>
+                  label={`View booking ${row.roomLabel}-${row.bedLabel}`}
+                  icon="view"
+                />
               ),
             },
           ]}

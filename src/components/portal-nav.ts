@@ -13,6 +13,7 @@ export type PortalIconName =
   | "inquiries"
   | "browse"
   | "bookings"
+  | "agreement"
   | "payments"
   | "audit"
   | "home"
@@ -42,6 +43,7 @@ const adminLinks: PortalLink[] = [
   { href: "/admin/residences", label: "Residences", icon: "residences" },
   { href: "/admin/rooms", label: "Rooms", icon: "roomTypes" },
   { href: "/admin/people", label: "People", icon: "residents" },
+  { href: "/admin/reviews", label: "Review queue", icon: "reviews" },
   { href: "/admin/payments", label: "Payments", icon: "payments" },
   { href: "/admin/inquiries", label: "Messages", icon: "inquiries" },
   { href: "/admin/audit", label: "Audit log", icon: "audit" },
@@ -61,6 +63,7 @@ const residentLinks: PortalLink[] = [
   { href: "/resident", label: "Overview", icon: "overview" },
   { href: "/resident/browse", label: "Browse rooms", icon: "browse" },
   { href: "/resident/bookings", label: "My bookings", icon: "bookings" },
+  { href: "/resident/agreement", label: "House rules", icon: "agreement" },
   { href: "/profile", label: "Profile", icon: "profile" },
 ];
 

@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { PortalIconLink } from "@/components/portal";
 import { UserAvatar } from "@/components/site/user-avatar";
 
 type ResidentRow = {
@@ -62,12 +61,11 @@ export function ResidentsList({
               </p>
             </div>
           </div>
-          <Link
+          <PortalIconLink
             href={`${detailBasePath}/${row.id}`}
-            className="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-800"
-          >
-            View
-          </Link>
+            label={`View ${row.fullName}`}
+            icon="view"
+          />
         </li>
       ))}
     </ul>

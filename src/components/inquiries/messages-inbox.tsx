@@ -252,9 +252,10 @@ export function MessagesInbox({
             </p>
           ) : (
             <ul>
-              {items.map((item) => {
+              {items.map((item, index) => {
                 const active = item.id === selectedId;
                 const unread = item.status === "NEW";
+                const stripe = index % 2 === 1 ? "bg-stone-50" : "bg-white";
                 return (
                   <li key={item.id} className="border-b border-stone-100">
                     <form action={openContactInquiryAction}>
@@ -266,7 +267,7 @@ export function MessagesInbox({
                         className={
                           active
                             ? "flex w-full flex-col gap-1 bg-forest/10 px-4 py-3 text-left"
-                            : "flex w-full flex-col gap-1 px-4 py-3 text-left hover:bg-stone-50"
+                            : `flex w-full flex-col gap-1 px-4 py-3 text-left hover:bg-stone-100 ${stripe}`
                         }
                       >
                         <div className="flex items-start justify-between gap-2">

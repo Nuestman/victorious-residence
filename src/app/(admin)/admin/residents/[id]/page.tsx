@@ -29,10 +29,24 @@ export default async function AdminResidentDetailPage({
     listActiveResidences(),
     listUniversitiesWithCampuses(),
   ]);
-  const upgradeOptions = profile.activeAllocation
+  const pendingBooking = profile.bookingHistory.find(
+    (row) => row.paymentStatus === "PENDING",
+  );
+  const manageTarget = profile.activeAllocation
+    ? {
+        residenceId: profile.activeAllocation.residenceId,
+        bedSpaceId: profile.activeAllocation.bedSpaceId,
+      }
+    : pendingBooking?.residenceId && pendingBooking.bedSpaceId
+      ? {
+          residenceId: pendingBooking.residenceId,
+          bedSpaceId: pendingBooking.bedSpaceId,
+        }
+      : null;
+  const upgradeOptions = manageTarget
     ? await getUpgradeBedOptions(
-        profile.activeAllocation.residenceId,
-        profile.activeAllocation.bedSpaceId,
+        manageTarget.residenceId,
+        manageTarget.bedSpaceId,
       )
     : [];
 
@@ -46,7 +60,7 @@ export default async function AdminResidentDetailPage({
       role={session.user.role}
     >
       <ResidentDetail
-        reviewBasePath="/manager/reviews"
+        reviewBasePath="/admin/reviews"
         residences={residences}
         universities={universities}
         resident={profile.resident}

@@ -12,6 +12,10 @@ import {
   parseMoneyAmount,
 } from "@/lib/booking";
 import { storeReceipt } from "@/lib/receipts";
+import {
+  hasAcceptedCurrentAgreement,
+  TENANCY_AGREEMENT_VERSION,
+} from "@/lib/tenancy-agreement";
 import { requireRole, requireSession } from "@/server/auth/guards";
 import {
   canManageResidence,
@@ -24,6 +28,7 @@ import {
   bookings,
   rooms,
   roomTypes,
+  users,
   type UserRole,
 } from "@/server/db/schema";
 
@@ -37,7 +42,9 @@ function revalidateBookingPaths(bookingId?: string, residentId?: string) {
   revalidatePath("/resident/bookings");
   if (bookingId) {
     revalidatePath(`/resident/bookings/${bookingId}`);
+    revalidatePath(`/resident/bookings/${bookingId}/agreement`);
     revalidatePath(`/manager/reviews/${bookingId}`);
+    revalidatePath(`/admin/reviews/${bookingId}`);
   }
   if (residentId) {
     revalidatePath(`/manager/residents/${residentId}`);
@@ -50,6 +57,7 @@ function revalidateBookingPaths(bookingId?: string, residentId?: string) {
   revalidatePath("/manager/payments");
   revalidatePath("/manager/balances");
   revalidatePath("/admin");
+  revalidatePath("/admin/reviews");
   revalidatePath("/admin/rooms");
   revalidatePath("/admin/people");
   revalidatePath("/admin/residents");
@@ -198,8 +206,8 @@ export async function holdBedAction(
       },
     });
 
-    revalidateBookingPaths();
-    redirect(`/resident/bookings/${booking.id}`);
+    revalidateBookingPaths(booking.id);
+    redirect(`/resident/bookings/${booking.id}/agreement`);
   } catch (error) {
     if (
       error &&
@@ -212,6 +220,114 @@ export async function holdBedAction(
 
     console.error(error);
     return { error: "Could not start booking. Please try again." };
+  }
+}
+
+export async function acceptTenancyAgreementAction(
+  _prev: BookingActionState,
+  formData: FormData,
+): Promise<BookingActionState> {
+  const session = await requireRole("RESIDENT", "/resident/bookings");
+
+  const bookingId = z.string().uuid().safeParse(formData.get("bookingId"));
+  const accepted = formData.get("accepted") === "on" || formData.get("accepted") === "true";
+
+  if (!bookingId.success) {
+    return { error: "Invalid booking." };
+  }
+  if (!accepted) {
+    return {
+      error: "Confirm that you have read and agree to the tenancy agreement.",
+    };
+  }
+
+  const [booking] = await db
+    .select()
+    .from(bookings)
+    .where(
+      and(
+        eq(bookings.id, bookingId.data),
+        eq(bookings.residentId, session.user.id),
+      ),
+    )
+    .limit(1);
+
+  if (!booking) {
+    return { error: "Booking not found." };
+  }
+
+  if (booking.paymentStatus !== "PENDING") {
+    return { error: "This booking can no longer accept the agreement." };
+  }
+
+  if (booking.receiptUrl) {
+    return {
+      error: "Deposit proof is already on file. Open your booking to continue.",
+    };
+  }
+
+  if (booking.expiresAt.getTime() < Date.now()) {
+    await expireBookingById(booking.id, "system.auto_expire_on_agreement");
+    revalidateBookingPaths(booking.id);
+    return {
+      error:
+        "This application expired before the agreement was accepted. Choose another bed and try again.",
+    };
+  }
+
+  if (
+    hasAcceptedCurrentAgreement({
+      agreementAcceptedAt: booking.agreementAcceptedAt,
+      agreementVersion: booking.agreementVersion,
+    })
+  ) {
+    redirect(`/resident/bookings/${booking.id}`);
+  }
+
+  const acceptedAt = new Date();
+
+  try {
+    await db
+      .update(bookings)
+      .set({
+        agreementAcceptedAt: acceptedAt,
+        agreementVersion: TENANCY_AGREEMENT_VERSION,
+      })
+      .where(eq(bookings.id, booking.id));
+
+    await db
+      .update(users)
+      .set({
+        houseRulesAcceptedAt: acceptedAt,
+        houseRulesVersion: TENANCY_AGREEMENT_VERSION,
+      })
+      .where(eq(users.id, session.user.id));
+
+    await db.insert(auditLogs).values({
+      actorId: session.user.id,
+      action: "booking.agreement_accepted",
+      entityType: "booking",
+      entityId: booking.id,
+      metadata: {
+        agreementVersion: TENANCY_AGREEMENT_VERSION,
+      },
+    });
+
+    revalidatePath("/resident/agreement");
+    revalidateBookingPaths(booking.id);
+    redirect(`/resident/bookings/${booking.id}`);
+  } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "digest" in error &&
+      String((error as { digest?: string }).digest).startsWith("NEXT_REDIRECT")
+    ) {
+      throw error;
+    }
+
+    console.error(error);
+    return { error: "Could not record agreement acceptance. Please try again." };
   }
 }
 
@@ -289,12 +405,48 @@ export async function submitPaymentProofAction(
     };
   }
 
+  const bookingAccepted = hasAcceptedCurrentAgreement({
+    agreementAcceptedAt: booking.agreementAcceptedAt,
+    agreementVersion: booking.agreementVersion,
+  });
+
+  if (!bookingAccepted) {
+    const [resident] = await db
+      .select({
+        houseRulesAcceptedAt: users.houseRulesAcceptedAt,
+        houseRulesVersion: users.houseRulesVersion,
+      })
+      .from(users)
+      .where(eq(users.id, session.user.id))
+      .limit(1);
+
+    const userAccepted = hasAcceptedCurrentAgreement({
+      agreementAcceptedAt: resident?.houseRulesAcceptedAt ?? null,
+      agreementVersion: resident?.houseRulesVersion ?? null,
+    });
+
+    if (!userAccepted) {
+      return {
+        error:
+          "Accept the tenancy agreement before submitting deposit or payment proof.",
+      };
+    }
+
+    await db
+      .update(bookings)
+      .set({
+        agreementAcceptedAt: resident!.houseRulesAcceptedAt!,
+        agreementVersion: TENANCY_AGREEMENT_VERSION,
+      })
+      .where(eq(bookings.id, booking.id));
+  }
+
   if (
     !booking.receiptUrl &&
     booking.expiresAt.getTime() < Date.now()
   ) {
     await expireBookingById(booking.id, "system.auto_expire_on_submit");
-    revalidateBookingPaths();
+    revalidateBookingPaths(booking.id);
     return {
       error:
         "This application expired before a deposit was submitted. Choose another bed and try again.",
@@ -403,6 +555,7 @@ export async function expireBookingById(
     .update(bookings)
     .set({
       paymentStatus: "FAILED",
+      closedReason: "EXPIRED",
       reviewNote: "Application closed before a reservation deposit was submitted.",
       reviewedAt: new Date(),
     })
@@ -597,6 +750,7 @@ export async function rejectBookingAction(
     .update(bookings)
     .set({
       paymentStatus: "FAILED",
+      closedReason: "REJECTED",
       reviewedById: session.user.id,
       reviewedAt: new Date(),
       reviewNote: reviewNote.data,
@@ -713,6 +867,7 @@ export async function cancelBookingAction(
     .update(bookings)
     .set({
       paymentStatus: "FAILED",
+      closedReason: "CANCELLED",
       reviewedById: isStaff ? actor.id : current.reviewedById,
       reviewedAt: new Date(),
       reviewNote: defaultNote,

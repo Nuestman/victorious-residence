@@ -1,7 +1,7 @@
 # Victorious Residence — Post-launch roadmap
 
 Living backlog for work **after** the November launch baseline.  
-Current shipped app version: **`0.8.0`** (Phases 0–5 + portal IA hubs, centralized working-hostel context, Ghana universities/campuses, richer Rooms/People/Payments hubs, and Framer Motion on the public site).  
+Current shipped app version: **`0.9.0`** (Phases 0–5 + portal IA hubs, working-hostel context, universities/campuses, admin review queue, manage-booking modals, portal icon row actions, tenancy/house-rules acceptance, and closed-booking status labels).  
 Local work: Git + Neon **`development`** branches — see [local-development.md](./local-development.md).  
 Schema notes: **ready** = tables/FKs already support it; **partial** = some pieces exist; **new** = needs schema or integrations.
 
@@ -21,20 +21,23 @@ Priorities: **P0** next build · **P1** soon after soft launch · **P2** follow-
 
 **Model:** one org admin → many residences; each residence has its own manager(s) and staff scoped by `residenceId`.
 
-### Also shipped with `0.4.0`–`0.8.0` (beyond original P0)
+### Also shipped with `0.4.0`–`0.9.0` (beyond original P0)
 
 - Public hospitality site + contact / inquiries + Resend + Framer Motion page motion
 - Deposit-based bed reservation (≥ GHS 1,000)
 - Payment balances + reminder email + payments dashboard / transactions
 - User profile (`/profile`) + resident ID card uploads + university/campus affiliation
-- Cancel residence / upgrade room (resident + staff)
+- Cancel residence / upgrade room (resident + staff) via modal manage actions
 - Admin audit log UI
 - Brand logos / favicons / email wordmark
 - Portal IA hubs (People / Rooms / Payments / Browse) + shared UI kit + breadcrumbs
-- Next.js 16 Proxy; manager campus-scoped reviews/overview
+- Next.js 16 Proxy; manager and admin campus-scoped review queues
 - Full resident/staff CRUD from People hubs + profile-style detail pages + people filters
 - Rooms hub Occupancy tab + inventory filters; room edit/delete
 - Centralized admin working-hostel switcher (chrome-level)
+- Portal view/edit icon row actions (`PortalIconLink`)
+- Tenancy agreement before deposit; House rules page + login acceptance gate
+- Cancelled / expired / rejected booking status labels (`closed_reason`)
 - App version in portal sidebar footer
 - Git + Neon `development` workflow + `db:sync`
 
@@ -76,7 +79,7 @@ Priorities: **P0** next build · **P1** soon after soft launch · **P2** follow-
 
 ## Execution
 
-1. ~~Implement **P0** as Phase 5~~ ✅ (`0.4.0`) · ops polish through `0.8.0`  
+1. ~~Implement **P0** as Phase 5~~ ✅ (`0.4.0`) · ops polish through `0.9.0`  
 2. Keep **P1** tied to December intake soft launch.  
 3. Pull **P2+** into dated phases only when prioritized with the client.
 

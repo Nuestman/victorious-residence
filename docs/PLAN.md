@@ -7,7 +7,7 @@
 
 ---
 
-## Progress (as of 2026-11-30 · app `0.8.0`)
+## Progress (as of 2026-11-30 · app `0.9.0`)
 
 ### Done — Phase 0 Foundation
 - [x] Next.js + TypeScript + Tailwind app scaffold
@@ -29,13 +29,15 @@
 - [x] Public landing live availability counters
 - [x] Resident browse / choose bed
 - [x] Deposit-based reservation (≥ GHS 1,000 non-refundable) — bed locks on deposit proof
+- [x] Tenancy agreement accept step before deposit (`/resident/bookings/[id]/agreement`)
+- [x] House rules page + user-level acceptance (login/register gate)
 - [x] Payment reference + receipt upload + `amount_paid`
 - [x] My bookings
 - [x] Cron: expire unpaid applications only (`/api/cron/expire-bookings`)
 
 ### Done — Phase 3 Manager workflow
-- [x] Review queue (`/manager/reviews`) — campus-scoped
-- [x] Approve / Reject with audit log (`/manager/reviews/[id]`; modal actions)
+- [x] Review queue (`/manager/reviews` + `/admin/reviews`) — campus / working-hostel scoped
+- [x] Approve / Reject with audit log (review detail; modal actions)
 - [x] Dashboard counts + ready-to-review preview (campus-scoped)
 - [x] Race-safe approve/reject (`UPDATE … WHERE payment_status = 'PENDING'`)
 - [x] Payment balances + reminder emails (`/manager/payments`; legacy `/manager/balances`)
@@ -48,12 +50,14 @@
 - [x] Resident ID card photo uploads (national + student); staff view on resident detail
 - [x] Public showcase site + contact / inquiries + Resend mail
 - [x] Admin audit log UI (`/admin/audit`)
-- [x] Cancel residence / upgrade room (resident + manager/admin)
+- [x] Cancel residence / upgrade room (resident + manager/admin) via modal manage panel
 - [x] Brand logos, favicons, portal/public/email chrome
 - [x] Shared portal UI kit + IA hubs; resident Browse vs Overview (`0.6.0`)
 - [x] Full resident/staff CRUD from People hubs + profile-style detail actions (`0.7.0`)
 - [x] Next.js 16 Proxy (`src/proxy.ts`) replacing deprecated middleware
 - [x] Centralized admin working-hostel switcher; Ghana universities/campuses; Rooms/People/Payments hub polish; Framer Motion public motion (`0.8.0`)
+- [x] Admin Review queue; manage-booking modals; portal view/edit icons; messages list striping (`0.9.0`)
+- [x] Tenancy agreement before deposit; House rules page + login gate; cancelled/expired/rejected labels (`0.9.0`)
 - [ ] Soft launch UAT with Victorious management
 - [ ] Change demo passwords / production secrets hygiene
 - Deferred (scale later): S3/Vercel Blob for receipts / avatars / ID cards — **data URLs for launch**
@@ -270,6 +274,7 @@ Unpaid applications (no deposit) close after abandon window; deposit reservation
 - [x] Portal IA hubs + UI kit + Proxy migration (`0.6.0`)  
 - [x] People CRUD polish, resident edit flows, staff detail actions (`0.7.0`)  
 - [x] Working-hostel chrome switcher; universities/campuses; hub filters/dashboards; public Framer Motion (`0.8.0`)  
+- [x] Admin Review queue; manage-booking modals; portal icon row actions; tenancy/house rules; closed-status labels (`0.9.0`)  
 - [ ] Soft launch UAT → December intake  
 - Deferred: object-storage receipts, broader automated access-control suite  
 
@@ -281,18 +286,20 @@ Unpaid applications (no deposit) close after abandon window; deposit reservation
 - [x] Role rules: manager/admin CRUD staff; only admin assigns `MANAGER`  
 - [x] Seed demo staff user; stop primary-residence-only helpers  
 
-### Phase 6 — Ops polish (through `0.8.0`)
+### Phase 6 — Ops polish (through `0.9.0`)
 
 - [x] Deposit reservation + balance tracking + payment reminder email  
 - [x] Admin audit trail UI  
-- [x] Cancel residence / upgrade room  
+- [x] Cancel residence / upgrade room (modal manage panel on review + booking + resident detail)  
 - [x] Resident ID card photos  
 - [x] Brand assets in UI + email  
 - [x] Portal hubs (People / Rooms / Payments / Browse) + shared UI kit + breadcrumbs  
-- [x] Next.js Proxy; manager campus scoping on reviews/overview  
+- [x] Next.js Proxy; manager + admin campus-scoped review queues  
 - [x] Full resident/staff CRUD from People hubs; detail-page edit/delete actions  
 - [x] Centralized working-hostel context; Ghana universities/campuses; Rooms Occupancy tab + filters; Payments dashboard; People filters  
 - [x] Public-site Framer Motion + menu AnimatePresence  
+- [x] Portal view/edit icon actions; messages inbox alternating rows  
+- [x] Tenancy agreement before deposit; House rules page + login acceptance; cancelled/expired/rejected labels  
 - [ ] Soft-launch UAT / secret hygiene (ROADMAP P1)  
 
 ---
@@ -340,4 +347,4 @@ RETURNING *;
 2. ~~`drizzle.config.ts` + full schema~~ ✅  
 3. ~~Migration + seed~~ ✅  
 4. ~~Auth + role Proxy~~ ✅  
-5. ~~Admin CMS~~ ✅ → ~~Resident booking~~ ✅ → ~~Manager review~~ ✅ → ~~Hardening~~ ✅ → ~~Campuses & staff~~ ✅ → **UAT / ROADMAP P1+** (`0.8.0` shipped)
+5. ~~Admin CMS~~ ✅ → ~~Resident booking~~ ✅ → ~~Manager review~~ ✅ → ~~Hardening~~ ✅ → ~~Campuses & staff~~ ✅ → **UAT / ROADMAP P1+** (`0.9.0` shipped)

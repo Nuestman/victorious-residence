@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import {
+  PortalIconLink,
   PortalTable,
   SectionCard,
   SegmentedTabs,
@@ -128,16 +127,16 @@ export default async function ManagerReviewsPage({
                   row.receiptUrl && row.paymentReference && row.amountPaid,
                 );
                 return (
-                  <Link
+                  <PortalIconLink
                     href={`/manager/reviews/${row.id}`}
-                    className={
+                    label={
                       hasProof
-                        ? "rounded-md bg-forest px-3 py-1.5 text-sm font-medium text-cream"
-                        : "text-sm font-medium text-forest underline-offset-2 hover:underline"
+                        ? `Review ${row.residentName}`
+                        : `Open ${row.residentName}`
                     }
-                  >
-                    {hasProof ? "Review" : "Open"}
-                  </Link>
+                    icon="view"
+                    tone={hasProof ? "primary" : "neutral"}
+                  />
                 );
               },
             },

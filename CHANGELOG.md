@@ -13,6 +13,39 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Object-storage receipts / avatars / ID cards when scaling (kept as Postgres data URLs for launch)
 - Remaining ROADMAP P1–P3 items
 
+## [0.9.0] - 2026-11-30
+
+### Added
+
+- Admin **Review queue** (`/admin/reviews` + detail) in the sidebar, scoped to the working hostel; admin Payments deep-links use `/admin/reviews`
+- Shared `PortalIconLink` for consistent view/edit row actions across admin, manager, and resident portals
+- Staff **Manage booking** on resident detail (after booking history) for active allocation or pending booking
+- Resident **tenancy agreement** step (`/resident/bookings/[id]/agreement`) required before deposit or full payment proof; acceptance stored on the booking (`agreement_accepted_at`, `agreement_version`)
+- Resident **House rules** page (`/resident/agreement`) in the sidebar; shows acceptance timestamp/version or the accept form
+- User-level house-rules acceptance (`house_rules_accepted_at` / `house_rules_version`); login and register send residents here until accepted
+- Booking `closed_reason` (`CANCELLED` | `EXPIRED` | `REJECTED`) so closed applications show the correct outcome
+
+### Changed
+
+- Cancel / change-room flows use approve/reject-style **button + modal** UX on review pages, resident booking detail, and resident detail (shared `BookingManagePanel`)
+- Portal table/list **View / Edit / Open / Review** text actions replaced with view and edit icons system-wide
+- Messages inbox left-column rows use alternating backgrounds; selected conversation highlight unchanged
+- Apply flow: select room → select bed → accept agreement → pay deposit/full → staff approval
+- Staff review detail shows tenancy agreement acceptance timestamp and version
+- Cancelled / expired / rejected bookings no longer all display as “Failed / expired”
+
+### Fixed
+
+- Portal breadcrumbs for review detail resolve under both `/admin/reviews` and `/manager/reviews`
+- Booking path revalidation includes `/admin/reviews` after approve/reject/cancel/upgrade
+
+### Migrations
+
+- `0010_booking_tenancy_agreement` — booking agreement acceptance columns
+- `0011_booking_closed_reason` — `booking_closed_reason` enum + `closed_reason` (with backfill)
+- `0012_user_house_rules` — user house-rules acceptance columns (backfill from booking acceptances)  
+  Run `npm run db:sync` on each Neon branch after deploy
+
 ## [0.8.0] - 2026-11-30
 
 ### Added
@@ -227,7 +260,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Project proposal, invoice draft, and architecture plan
 - Environment template (`.env.example`)
 
-[Unreleased]: https://github.com/Nuestman/victorious-residence/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/Nuestman/victorious-residence/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Nuestman/victorious-residence/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Nuestman/victorious-residence/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Nuestman/victorious-residence/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Nuestman/victorious-residence/compare/v0.5.0...v0.6.0

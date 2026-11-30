@@ -3,6 +3,7 @@ import { and, count, eq } from "drizzle-orm";
 
 import {
   DashboardStats,
+  PortalIconLink,
   PortalTable,
   SectionCard,
   StatusPill,
@@ -157,12 +158,11 @@ export default async function AdminHomePage() {
               header: "",
               className: "text-right",
               cell: (row) => (
-                <Link
+                <PortalIconLink
                   href={`/admin/room-types/${row.id}`}
-                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                >
-                  Edit
-                </Link>
+                  label={`View ${row.name}`}
+                  icon="view"
+                />
               ),
             },
           ]}

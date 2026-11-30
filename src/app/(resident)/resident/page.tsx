@@ -3,29 +3,21 @@ import { Suspense } from "react";
 
 import {
   DashboardStats,
+  PortalIconLink,
   PortalTable,
   SectionCard,
   StatusPill,
 } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
-import { MIN_RESERVATION_DEPOSIT_GHS } from "@/lib/booking";
+import {
+  getBookingStatusDisplay,
+  MIN_RESERVATION_DEPOSIT_GHS,
+} from "@/lib/booking";
 import { requireRole } from "@/server/auth/guards";
 import { getAvailableBedsByRoomType } from "@/server/queries/availability";
 import { getResidentBookings } from "@/server/queries/bookings";
 
 export const instant = false;
-
-const statusTone = {
-  PENDING: "warn",
-  SUCCESS: "ok",
-  FAILED: "danger",
-} as const;
-
-const statusLabel = {
-  PENDING: "Pending payment",
-  SUCCESS: "Approved",
-  FAILED: "Failed / expired",
-} as const;
 
 async function ResidentContent() {
   const session = await requireRole("RESIDENT", "/resident");
@@ -128,11 +120,17 @@ async function ResidentContent() {
             {
               key: "status",
               header: "Status",
-              cell: (row) => (
-                <StatusPill tone={statusTone[row.paymentStatus]}>
-                  {statusLabel[row.paymentStatus]}
-                </StatusPill>
-              ),
+              cell: (row) => {
+                const status = getBookingStatusDisplay({
+                  paymentStatus: row.paymentStatus,
+                  closedReason: row.closedReason,
+                  reviewNote: row.reviewNote,
+                  hasDepositProof: Boolean(row.receiptUrl),
+                });
+                return (
+                  <StatusPill tone={status.tone}>{status.label}</StatusPill>
+                );
+              },
             },
             {
               key: "amount",
@@ -148,12 +146,11 @@ async function ResidentContent() {
               header: "",
               className: "text-right",
               cell: (row) => (
-                <Link
+                <PortalIconLink
                   href={`/resident/bookings/${row.id}`}
-                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                >
-                  Open
-                </Link>
+                  label={`Open booking ${row.roomLabel}-${row.bedLabel}`}
+                  icon="view"
+                />
               ),
             },
           ]}

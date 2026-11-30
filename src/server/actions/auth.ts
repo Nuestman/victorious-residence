@@ -5,6 +5,7 @@ import { asc, eq } from "drizzle-orm";
 import { AuthError } from "next-auth";
 import { z } from "zod";
 
+import { hasAcceptedCurrentAgreement } from "@/lib/tenancy-agreement";
 import { writeAuditLog } from "@/server/audit";
 import { auth, signIn, signOut } from "@/server/auth";
 import { defaultDestinationForRole } from "@/server/auth/roles";
@@ -67,6 +68,8 @@ export async function loginAction(
       id: users.id,
       role: users.role,
       passwordHash: users.passwordHash,
+      houseRulesAcceptedAt: users.houseRulesAcceptedAt,
+      houseRulesVersion: users.houseRulesVersion,
     })
     .from(users)
     .where(eq(users.email, email))
@@ -89,8 +92,16 @@ export async function loginAction(
     metadata: { email },
   });
 
-  const redirectTo =
-    callbackUrl ?? defaultDestinationForRole(existingUser.role);
+  const needsHouseRules =
+    existingUser.role === "RESIDENT" &&
+    !hasAcceptedCurrentAgreement({
+      agreementAcceptedAt: existingUser.houseRulesAcceptedAt,
+      agreementVersion: existingUser.houseRulesVersion,
+    });
+
+  const redirectTo = needsHouseRules
+    ? "/resident/agreement"
+    : (callbackUrl ?? defaultDestinationForRole(existingUser.role));
 
   try {
     await signIn("credentials", {
@@ -188,7 +199,7 @@ export async function registerAction(
     await signIn("credentials", {
       email,
       password: parsed.data.password,
-      redirectTo: "/resident",
+      redirectTo: "/resident/agreement",
     });
   } catch (error) {
     if (error instanceof AuthError) {

@@ -103,6 +103,8 @@ export async function listRecentPaymentActivity(options?: {
       paymentStatus: bookings.paymentStatus,
       paymentReference: bookings.paymentReference,
       receiptUrl: bookings.receiptUrl,
+      closedReason: bookings.closedReason,
+      reviewNote: bookings.reviewNote,
       reviewedAt: bookings.reviewedAt,
       createdAt: bookings.createdAt,
       updatedAt: bookings.updatedAt,

@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { PortalIconLink } from "@/components/portal";
 import { UserAvatar } from "@/components/site/user-avatar";
 
 type StaffRow = {
@@ -49,12 +48,11 @@ export function StaffList({ staff, basePath }: StaffListProps) {
               </p>
             </div>
           </div>
-          <Link
+          <PortalIconLink
             href={`${basePath}/${member.id}`}
-            className="text-sm font-medium text-stone-800 underline"
-          >
-            Edit
-          </Link>
+            label={`Edit ${member.fullName}`}
+            icon="edit"
+          />
         </li>
       ))}
     </ul>

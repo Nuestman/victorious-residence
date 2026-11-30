@@ -1,8 +1,7 @@
-import Link from "next/link";
-
 import { ResidenceForm } from "@/components/admin/residence-form";
 import {
   CreateModal,
+  PortalIconLink,
   PortalTable,
   SectionCard,
   StatusPill,
@@ -76,12 +75,11 @@ export default async function AdminResidencesPage() {
               header: "",
               className: "text-right",
               cell: (row) => (
-                <Link
+                <PortalIconLink
                   href={`/admin/residences/${row.id}`}
-                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                >
-                  Edit
-                </Link>
+                  label={`Edit ${row.name}`}
+                  icon="edit"
+                />
               ),
             },
           ]}

@@ -1,6 +1,72 @@
 /** Minimum non-refundable partial payment required before a bed is reserved. */
 export const MIN_RESERVATION_DEPOSIT_GHS = 1000;
 
+export type BookingPaymentStatus = "PENDING" | "SUCCESS" | "FAILED";
+export type BookingClosedReason = "CANCELLED" | "EXPIRED" | "REJECTED";
+
+export type BookingStatusDisplay = {
+  label: string;
+  tone: "ok" | "warn" | "danger" | "muted";
+};
+
+/**
+ * Human-readable booking outcome for portal pills.
+ * Prefer `closedReason` when status is FAILED; fall back to note heuristics for legacy rows.
+ */
+export function getBookingStatusDisplay(input: {
+  paymentStatus: BookingPaymentStatus;
+  closedReason?: BookingClosedReason | null;
+  reviewNote?: string | null;
+  hasDepositProof?: boolean;
+}): BookingStatusDisplay {
+  if (input.paymentStatus === "SUCCESS") {
+    return { label: "Approved", tone: "ok" };
+  }
+
+  if (input.paymentStatus === "PENDING") {
+    if (input.hasDepositProof) {
+      return { label: "Deposit submitted — awaiting review", tone: "warn" };
+    }
+    return { label: "Pending payment", tone: "warn" };
+  }
+
+  const reason =
+    input.closedReason ?? inferClosedReasonFromNote(input.reviewNote);
+
+  switch (reason) {
+    case "CANCELLED":
+      return { label: "Cancelled", tone: "muted" };
+    case "EXPIRED":
+      return { label: "Expired", tone: "muted" };
+    case "REJECTED":
+      return { label: "Rejected", tone: "danger" };
+    default:
+      return { label: "Closed", tone: "danger" };
+  }
+}
+
+function inferClosedReasonFromNote(
+  reviewNote: string | null | undefined,
+): BookingClosedReason | null {
+  if (!reviewNote) {
+    return null;
+  }
+  const note = reviewNote.toLowerCase();
+  if (
+    note.includes("application closed before a reservation deposit")
+  ) {
+    return "EXPIRED";
+  }
+  if (
+    note.includes("cancelled") ||
+    note.includes("withdrawn") ||
+    note.includes("cancel residence")
+  ) {
+    return "CANCELLED";
+  }
+  return null;
+}
+
 /**
  * Soft cleanup window for unpaid applications (no bed lock yet).
  * Deposit-backed reservations are not auto-released by this timer.

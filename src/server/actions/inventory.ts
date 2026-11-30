@@ -1,7 +1,8 @@
 "use server";
 
-import { and, eq, inArray, max } from "drizzle-orm";
+import { and, count, eq, inArray, max } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { bedLabelsForCapacity, formatRoomLabel } from "@/lib/bed-labels";
@@ -13,6 +14,7 @@ import { db } from "@/server/db";
 import {
   auditLogs,
   bedSpaces,
+  bookings,
   roomTypeMedia,
   rooms,
   roomTypes,
@@ -59,7 +61,6 @@ function revalidateInventoryPaths(roomTypeId?: string) {
   revalidatePath("/admin/rooms");
   revalidatePath("/admin/room-types");
   revalidatePath("/admin/provision");
-  revalidatePath("/admin/occupancy");
   revalidatePath("/resident");
   revalidatePath("/resident/browse");
   revalidatePath("/manager");
@@ -423,4 +424,217 @@ export async function getNextRoomTypeSortOrder(residenceId: string) {
     .where(eq(roomTypes.residenceId, residenceId));
 
   return (row?.value ?? 0) + 1;
+}
+
+export async function deleteRoomTypeAction(
+  _prev: InventoryActionState,
+  formData: FormData,
+): Promise<InventoryActionState> {
+  const session = await requireAdmin();
+  const id = z.string().uuid().safeParse(formData.get("id"));
+  if (!id.success) {
+    return { error: "Invalid room type id." };
+  }
+
+  const [existing] = await db
+    .select({ id: roomTypes.id, name: roomTypes.name })
+    .from(roomTypes)
+    .where(eq(roomTypes.id, id.data))
+    .limit(1);
+
+  if (!existing) {
+    return { error: "Room type not found." };
+  }
+
+  const [roomStats] = await db
+    .select({ value: count() })
+    .from(rooms)
+    .where(eq(rooms.roomTypeId, existing.id));
+
+  if ((roomStats?.value ?? 0) > 0) {
+    return {
+      error:
+        "This room type still has provisioned rooms. Delete or reassign those rooms first.",
+    };
+  }
+
+  await writeAudit(
+    session.user.id,
+    "room_type.delete",
+    "room_type",
+    existing.id,
+    { name: existing.name },
+  );
+
+  await db.delete(roomTypes).where(eq(roomTypes.id, existing.id));
+
+  revalidateInventoryPaths(existing.id);
+  redirect("/admin/rooms?tab=types");
+}
+
+const updateRoomSchema = z.object({
+  id: z.string().uuid(),
+  label: z
+    .string()
+    .trim()
+    .min(1)
+    .max(20)
+    .regex(
+      /^[A-Za-z0-9-]+$/,
+      "Label may only include letters, numbers, and -",
+    ),
+  floor: z.coerce.number().int().min(0).max(100).optional(),
+  isActive: z
+    .enum(["true", "false"])
+    .transform((value) => value === "true"),
+});
+
+export async function updateRoomAction(
+  _prev: InventoryActionState,
+  formData: FormData,
+): Promise<InventoryActionState> {
+  const session = await requireAdmin();
+  const floorRaw = formData.get("floor");
+  const parsed = updateRoomSchema.safeParse({
+    id: formData.get("id"),
+    label: formData.get("label"),
+    floor:
+      floorRaw === null || floorRaw === "" ? undefined : Number(floorRaw),
+    isActive: formData.get("isActive") ?? "true",
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid room." };
+  }
+
+  const [existing] = await db
+    .select({
+      id: rooms.id,
+      label: rooms.label,
+      residenceId: rooms.residenceId,
+      roomTypeId: rooms.roomTypeId,
+    })
+    .from(rooms)
+    .where(eq(rooms.id, parsed.data.id))
+    .limit(1);
+
+  if (!existing) {
+    return { error: "Room not found." };
+  }
+
+  const nextLabel = parsed.data.label.toUpperCase();
+  if (nextLabel !== existing.label) {
+    const [collision] = await db
+      .select({ id: rooms.id })
+      .from(rooms)
+      .where(
+        and(
+          eq(rooms.residenceId, existing.residenceId),
+          eq(rooms.label, nextLabel),
+        ),
+      )
+      .limit(1);
+    if (collision) {
+      return { error: `Room label “${nextLabel}” already exists on this hostel.` };
+    }
+  }
+
+  try {
+    const [updated] = await db
+      .update(rooms)
+      .set({
+        label: nextLabel,
+        floor: parsed.data.floor ?? null,
+        isActive: parsed.data.isActive,
+      })
+      .where(eq(rooms.id, existing.id))
+      .returning({ id: rooms.id, label: rooms.label });
+
+    if (!updated) {
+      return { error: "Room not found." };
+    }
+
+    await writeAudit(
+      session.user.id,
+      "room.update",
+      "room",
+      updated.id,
+      {
+        label: updated.label,
+        floor: parsed.data.floor ?? null,
+        isActive: parsed.data.isActive,
+      },
+    );
+
+    revalidateInventoryPaths(existing.roomTypeId);
+    return { success: `Updated room “${updated.label}”.` };
+  } catch {
+    return { error: "Could not update room." };
+  }
+}
+
+export async function deleteRoomAction(
+  _prev: InventoryActionState,
+  formData: FormData,
+): Promise<InventoryActionState> {
+  const session = await requireAdmin();
+  const id = z.string().uuid().safeParse(formData.get("id"));
+  if (!id.success) {
+    return { error: "Invalid room id." };
+  }
+
+  const [existing] = await db
+    .select({
+      id: rooms.id,
+      label: rooms.label,
+      roomTypeId: rooms.roomTypeId,
+    })
+    .from(rooms)
+    .where(eq(rooms.id, id.data))
+    .limit(1);
+
+  if (!existing) {
+    return { error: "Room not found." };
+  }
+
+  const bedIds = await db
+    .select({ id: bedSpaces.id, status: bedSpaces.status })
+    .from(bedSpaces)
+    .where(eq(bedSpaces.roomId, existing.id));
+
+  const busyBed = bedIds.find((bed) => bed.status !== "AVAILABLE");
+  if (busyBed) {
+    return {
+      error:
+        "This room has beds that are held or occupied. Free every bed first, or deactivate the room instead.",
+    };
+  }
+
+  if (bedIds.length > 0) {
+    const [bookingStats] = await db
+      .select({ value: count() })
+      .from(bookings)
+      .where(
+        inArray(
+          bookings.bedSpaceId,
+          bedIds.map((bed) => bed.id),
+        ),
+      );
+
+    if ((bookingStats?.value ?? 0) > 0) {
+      return {
+        error:
+          "This room has booking history and cannot be deleted. Deactivate it instead.",
+      };
+    }
+  }
+
+  await writeAudit(session.user.id, "room.delete", "room", existing.id, {
+    label: existing.label,
+  });
+
+  await db.delete(rooms).where(eq(rooms.id, existing.id));
+
+  revalidateInventoryPaths(existing.roomTypeId);
+  redirect("/admin/rooms?tab=provision");
 }

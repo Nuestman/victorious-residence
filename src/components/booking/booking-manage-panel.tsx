@@ -41,14 +41,14 @@ export function BookingManagePanel({
           </h2>
           <p className="mt-1 text-sm text-ink/65">
             Cancel to release the bed, or move to another available room on this
-            campus.
+            hostel.
           </p>
         </div>
       )}
       {hideHeading ? (
         <p className="text-sm text-ink/65">
           Cancel to release the bed, or move to another available room on this
-          campus.
+          hostel.
         </p>
       ) : null}
       <div className="grid gap-4 lg:grid-cols-2">

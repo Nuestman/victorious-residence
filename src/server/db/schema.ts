@@ -61,6 +61,66 @@ export const residences = pgTable(
   (table) => [uniqueIndex("residences_slug_uidx").on(table.slug)],
 );
 
+/** Degree-granting tertiary institutions in Ghana (school, not hostel). */
+export const universities = pgTable(
+  "universities",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    shortName: text("short_name"),
+    slug: text("slug").notNull(),
+    /** public | technical | private | professional | regional */
+    ownership: text("ownership").notNull().default("public"),
+    region: text("region"),
+    website: text("website"),
+    isActive: boolean("is_active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("universities_slug_uidx").on(table.slug),
+    index("universities_ownership_idx").on(table.ownership),
+  ],
+);
+
+/** Physical campuses of a university (towns / satellite sites). */
+export const universityCampuses = pgTable(
+  "university_campuses",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    universityId: uuid("university_id")
+      .notNull()
+      .references(() => universities.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    town: text("town"),
+    region: text("region"),
+    isMain: boolean("is_main").notNull().default(false),
+    isActive: boolean("is_active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("university_campuses_uni_slug_uidx").on(
+      table.universityId,
+      table.slug,
+    ),
+    index("university_campuses_university_id_idx").on(table.universityId),
+  ],
+);
+
 export const users = pgTable(
   "users",
   {
@@ -83,6 +143,13 @@ export const users = pgTable(
     residenceId: uuid("residence_id").references(() => residences.id, {
       onDelete: "set null",
     }),
+    universityId: uuid("university_id").references(() => universities.id, {
+      onDelete: "set null",
+    }),
+    universityCampusId: uuid("university_campus_id").references(
+      () => universityCampuses.id,
+      { onDelete: "set null" },
+    ),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -95,6 +162,8 @@ export const users = pgTable(
     uniqueIndex("users_email_uidx").on(table.email),
     index("users_role_idx").on(table.role),
     index("users_residence_id_idx").on(table.residenceId),
+    index("users_university_id_idx").on(table.universityId),
+    index("users_university_campus_id_idx").on(table.universityCampusId),
   ],
 );
 
@@ -389,10 +458,34 @@ export const residencesRelations = relations(residences, ({ many }) => ({
   contactInquiries: many(contactInquiries),
 }));
 
+export const universitiesRelations = relations(universities, ({ many }) => ({
+  campuses: many(universityCampuses),
+  users: many(users),
+}));
+
+export const universityCampusesRelations = relations(
+  universityCampuses,
+  ({ one, many }) => ({
+    university: one(universities, {
+      fields: [universityCampuses.universityId],
+      references: [universities.id],
+    }),
+    users: many(users),
+  }),
+);
+
 export const usersRelations = relations(users, ({ one, many }) => ({
   residence: one(residences, {
     fields: [users.residenceId],
     references: [residences.id],
+  }),
+  university: one(universities, {
+    fields: [users.universityId],
+    references: [universities.id],
+  }),
+  universityCampus: one(universityCampuses, {
+    fields: [users.universityCampusId],
+    references: [universityCampuses.id],
   }),
   bookings: many(bookings, { relationName: "residentBookings" }),
   reviews: many(bookings, { relationName: "reviewedBookings" }),
@@ -501,6 +594,8 @@ export const contactInquiryRepliesRelations = relations(
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+export type University = typeof universities.$inferSelect;
+export type UniversityCampus = typeof universityCampuses.$inferSelect;
 export type Residence = typeof residences.$inferSelect;
 export type RoomType = typeof roomTypes.$inferSelect;
 export type Room = typeof rooms.$inferSelect;

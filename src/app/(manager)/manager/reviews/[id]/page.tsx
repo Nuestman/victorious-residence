@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BookingManagePanel } from "@/components/booking/booking-manage-panel";
@@ -73,13 +72,6 @@ export default async function ManagerReviewDetailPage({
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <Link
-        href="/manager/reviews"
-        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-      >
-        Back to review queue
-      </Link>
-
       <SectionCard title="Booking">
         <div className="grid items-stretch gap-4 md:grid-cols-3">
           <div className="flex flex-col justify-center rounded-2xl border border-ink/10 bg-white px-5 py-5 sm:px-6 md:col-span-2">

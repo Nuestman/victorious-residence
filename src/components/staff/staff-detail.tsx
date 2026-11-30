@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { CreateModal, SectionCard, StatusPill } from "@/components/portal";
 import { UserAvatar } from "@/components/site/user-avatar";
 import { DeletePersonButton } from "@/components/staff/delete-person-button";
@@ -9,7 +7,6 @@ import type { UserRole } from "@/server/db/schema";
 type ResidenceOption = { id: string; name: string };
 
 type StaffDetailProps = {
-  listHref: string;
   assignableRoles: readonly UserRole[];
   residences: ResidenceOption[];
   lockedResidenceId?: string | null;
@@ -27,7 +24,6 @@ type StaffDetailProps = {
 };
 
 export function StaffDetail({
-  listHref,
   assignableRoles,
   residences,
   lockedResidenceId,
@@ -35,30 +31,23 @@ export function StaffDetail({
 }: StaffDetailProps) {
   return (
     <div className="space-y-8">
-      <Link
-        href={listHref}
-        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-      >
-        Back to staff
-      </Link>
-
-      <SectionCard title="Profile">
-        <div className="grid items-stretch gap-4 md:grid-cols-3">
-          <div className="relative aspect-square overflow-hidden rounded-2xl bg-cream md:col-span-1">
+      <SectionCard>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+          <div className="relative mx-auto aspect-square w-full max-w-md shrink-0 overflow-hidden rounded-2xl bg-cream sm:mx-0 lg:w-80 lg:max-w-none xl:w-96">
             <UserAvatar
               name={member.fullName}
               imageUrl={member.avatarUrl}
               fill="cover"
             />
           </div>
-          <div className="relative flex flex-col justify-center rounded-2xl border border-ink/10 bg-white px-5 py-5 sm:px-6 md:col-span-2">
-            <div className="absolute top-4 right-4 flex items-center gap-2">
+          <div className="relative min-w-0 flex-1 rounded-2xl border border-ink/10 bg-white px-5 py-5 sm:px-6">
+            <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
               <CreateModal
                 iconOnly
                 icon="edit"
                 label="Edit account"
                 title="Edit account"
-                description="Update role, campus, contact details, or password."
+                description="Update role, hostel, contact details, or password."
                 size="lg"
               >
                 <StaffForm
@@ -76,10 +65,10 @@ export function StaffDetail({
               />
             </div>
             <div className="space-y-2 border-b border-ink/10 pr-20 pb-5">
-              <p className="font-display text-4xl leading-tight text-ink sm:text-5xl">
+              <h2 className="font-display text-3xl leading-tight break-words text-ink sm:text-4xl lg:text-5xl">
                 {member.fullName}
-              </p>
-              <p className="text-lg text-ink/60 sm:text-xl">
+              </h2>
+              <p className="text-base break-words text-ink/60 sm:text-lg lg:text-xl">
                 {member.email}
                 {member.phone ? ` · ${member.phone}` : ""}
               </p>

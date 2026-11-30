@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { FadeIn, Stagger, StaggerItem } from "@/components/site/motion";
 import { getPublicShowcase } from "@/server/queries/showcase";
 
 export const instant = false;
@@ -14,7 +15,7 @@ export default async function FacilitiesPage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-10 px-4 py-12 sm:px-6">
-      <div className="max-w-2xl space-y-3">
+      <FadeIn className="max-w-2xl space-y-3">
         <p className="text-sm tracking-[0.18em] text-brass uppercase">
           Shared spaces
         </p>
@@ -23,11 +24,12 @@ export default async function FacilitiesPage() {
           These spaces are shared by the residence. Room pages call out what is
           inside each room type.
         </p>
-      </div>
-      <div className="space-y-12">
+      </FadeIn>
+      <Stagger className="space-y-12" stagger={0.14}>
         {facilities.map((facility, index) => (
-          <article
+          <StaggerItem
             key={facility.id}
+            as="article"
             className="grid items-center gap-6 md:grid-cols-2"
           >
             <img
@@ -42,12 +44,14 @@ export default async function FacilitiesPage() {
                 <p className="text-sm text-ink/60">{facility.caption}</p>
               ) : null}
             </div>
-          </article>
+          </StaggerItem>
         ))}
         {facilities.length === 0 ? (
-          <p className="text-ink/70">Facilities have not been published yet.</p>
+          <StaggerItem>
+            <p className="text-ink/70">Facilities have not been published yet.</p>
+          </StaggerItem>
         ) : null}
-      </div>
+      </Stagger>
     </main>
   );
 }

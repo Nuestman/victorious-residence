@@ -87,7 +87,7 @@ async function ManagerContent() {
   return (
     <PortalShell
       title="Manager overview"
-      description="Review deposits, track beds, and keep the campus moving."
+      description="Review deposits, track beds, and keep the hostel moving."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
@@ -96,7 +96,7 @@ async function ManagerContent() {
       {!residenceId ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           Your account has no residence assigned. Ask an admin to attach you to
-          a campus.
+          a hostel.
         </p>
       ) : null}
 

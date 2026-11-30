@@ -50,7 +50,7 @@ function revalidateBookingPaths(bookingId?: string, residentId?: string) {
   revalidatePath("/manager/payments");
   revalidatePath("/manager/balances");
   revalidatePath("/admin");
-  revalidatePath("/admin/occupancy");
+  revalidatePath("/admin/rooms");
   revalidatePath("/admin/people");
   revalidatePath("/admin/residents");
   revalidatePath("/admin/payments");
@@ -108,7 +108,7 @@ function assertCanManageBooking(
 
   if (hasMinimumRole(actor.role, "MANAGER")) {
     if (!canManageResidence(actor.role, actor.residenceId, booking.residenceId)) {
-      return { error: "You cannot manage bookings for this campus." };
+      return { error: "You cannot manage bookings for this hostel." };
     }
     return null;
   }
@@ -841,7 +841,7 @@ export async function upgradeBookingAction(
   }
 
   if (target.residenceId !== current.residenceId) {
-    return { error: "Upgrades must stay within the same campus." };
+    return { error: "Upgrades must stay within the same hostel." };
   }
 
   const [currentBed] = await db

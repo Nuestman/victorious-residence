@@ -3,6 +3,12 @@ import Link from "next/link";
 
 import { ContactActions } from "@/components/site/contact-actions";
 import { ContactForm } from "@/components/site/contact-form";
+import {
+  FadeIn,
+  HeroCopy,
+  HeroLine,
+  Reveal,
+} from "@/components/site/motion";
 import { getPublicShowcase } from "@/server/queries/showcase";
 
 export const instant = false;
@@ -28,21 +34,27 @@ export default async function ContactPage() {
               "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f6f1e8' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
           }}
         />
-        <div className="relative mx-auto flex w-full max-w-6xl flex-col justify-end px-4 pb-10 pt-16 sm:px-6 sm:pb-12 sm:pt-20">
-          <p className="text-sm tracking-[0.22em] text-brass uppercase">
-            Contact
-          </p>
-          <h1 className="mt-3 max-w-3xl font-display text-5xl leading-tight text-cream sm:text-6xl">
-            {name}
-          </h1>
-          <p className="mt-4 max-w-xl text-lg leading-7 text-cream/85">
-            Ask about rooms, availability, or a visit — we’ll get back to you.
-          </p>
-        </div>
+        <HeroCopy className="relative mx-auto flex w-full max-w-6xl flex-col justify-end px-4 pb-10 pt-16 sm:px-6 sm:pb-12 sm:pt-20">
+          <HeroLine>
+            <p className="text-sm tracking-[0.22em] text-brass uppercase">
+              Contact
+            </p>
+          </HeroLine>
+          <HeroLine>
+            <h1 className="mt-3 max-w-3xl font-display text-5xl leading-tight text-cream sm:text-6xl">
+              {name}
+            </h1>
+          </HeroLine>
+          <HeroLine>
+            <p className="mt-4 max-w-xl text-lg leading-7 text-cream/85">
+              Ask about rooms, availability, or a visit — we’ll get back to you.
+            </p>
+          </HeroLine>
+        </HeroCopy>
       </section>
 
       <section className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 lg:py-16">
-        <div>
+        <FadeIn>
           <p className="text-sm tracking-[0.16em] text-brass uppercase">
             Write to us
           </p>
@@ -54,9 +66,9 @@ export default async function ContactPage() {
           <div className="mt-8">
             <ContactForm />
           </div>
-        </div>
+        </FadeIn>
 
-        <aside className="space-y-10 lg:pt-2">
+        <Reveal as="aside" className="space-y-10 lg:pt-2" delay={0.08}>
           <div className="space-y-3">
             <p className="text-sm tracking-[0.16em] text-brass uppercase">
               Visit
@@ -94,7 +106,7 @@ export default async function ContactPage() {
               </Link>
             </div>
           </div>
-        </aside>
+        </Reveal>
       </section>
     </main>
   );

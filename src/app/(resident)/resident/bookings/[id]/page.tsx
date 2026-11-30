@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BookingManagePanel } from "@/components/booking/booking-manage-panel";
@@ -89,13 +88,6 @@ export default async function BookingDetailPage({
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <Link
-        href="/resident/bookings"
-        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-      >
-        Back to my bookings
-      </Link>
-
       <SectionCard title="Booking details">
         <DetailGrid
           fields={[

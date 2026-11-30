@@ -20,7 +20,7 @@ export default async function AdminResidencesPage() {
   return (
     <PortalShell
       title="Residences"
-      description="Campuses with their own inventory, managers, and staff."
+      description="Hostels with their own inventory, managers, and staff."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
@@ -28,12 +28,12 @@ export default async function AdminResidencesPage() {
     >
       <SectionCard
         title="All residences"
-        description="Open a campus to edit details and showcase media."
+        description="Open a hostel to edit details and showcase media."
         actions={
           <CreateModal
             label="Add residence"
             title="Create residence"
-            description="Adds a new campus to the CMS."
+            description="Adds a new hostel to the CMS."
             size="lg"
           >
             <ResidenceForm mode="create" />
@@ -43,11 +43,11 @@ export default async function AdminResidencesPage() {
         <PortalTable
           rows={residences}
           rowKey={(row) => row.id}
-          empty="No residences yet. Add your first campus to continue."
+          empty="No residences yet. Add your first hostel to continue."
           columns={[
             {
               key: "name",
-              header: "Campus",
+              header: "Hostel",
               cell: (row) => (
                 <div>
                   <p className="font-medium text-ink">{row.name}</p>

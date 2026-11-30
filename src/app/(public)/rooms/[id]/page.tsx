@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { AmenityList } from "@/components/site/amenity-list";
 import { AvailabilityBadge } from "@/components/site/availability-badge";
+import { FadeIn, Reveal } from "@/components/site/motion";
 import { PhotoGallery } from "@/components/site/photo-gallery";
 import { formatPublicPrice } from "@/lib/booking";
 import { auth } from "@/server/auth";
@@ -63,13 +64,13 @@ export default async function PublicRoomPage({ params }: RoomPageProps) {
 
   return (
     <main className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-      <div className="space-y-4">
+      <FadeIn className="space-y-4">
         <Link href="/rooms" className="text-sm text-forest">
           All rooms
         </Link>
         <PhotoGallery images={images} />
-      </div>
-      <div className="space-y-5">
+      </FadeIn>
+      <Reveal className="space-y-5" delay={0.08}>
         <p className="text-sm tracking-[0.18em] text-brass uppercase">
           {room.residenceName}
         </p>
@@ -104,7 +105,7 @@ export default async function PublicRoomPage({ params }: RoomPageProps) {
             </Link>
           ) : null}
         </div>
-      </div>
+      </Reveal>
     </main>
   );
 }

@@ -43,6 +43,7 @@ export function DeletePersonButton({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Delete ${name}`}
+        title={`Delete ${name}`}
         className="inline-flex items-center justify-center rounded-md border border-red-200 bg-red-50 p-2 text-red-800 hover:bg-red-100"
       >
         <PortalIcon name="trash" className="h-4 w-4" />

@@ -30,6 +30,27 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+/*
+ * Title-case all headings. Use :is() so Lightning CSS does not merge this away
+ * with Tailwind preflight's identical `h1, h2, …` selector (which was dropping
+ * `text-transform: capitalize` from the built stylesheet).
+ */
+@layer base {
+  :is(h1, h2, h3, h4, h5, h6) {
+    text-transform: capitalize;
+  }
+}
+
+/*
+ * Title-case button labels. Same :is() pattern as headings so this is not
+ * merged away with other button base rules during CSS build.
+ */
+@layer base {
+  :is(button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]) {
+    text-transform: capitalize;
+  }
+}
+
 button,
 input[type="button"],
 input[type="submit"],

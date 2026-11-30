@@ -8,12 +8,23 @@ import { z } from "zod";
 
 import { requireRole } from "@/server/auth/guards";
 import { db } from "@/server/db";
-import { auditLogs, bookings, residences, users } from "@/server/db/schema";
+import {
+  auditLogs,
+  bookings,
+  residences,
+  universityCampuses,
+  users,
+} from "@/server/db/schema";
 
 export type ResidentActionState = {
   error?: string;
   success?: string;
 };
+
+const optionalUuid = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() ? value.trim() : undefined),
+  z.string().uuid().optional(),
+);
 
 const createResidentSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -21,6 +32,8 @@ const createResidentSchema = z.object({
   phone: z.string().trim().max(40).optional(),
   password: z.string().min(8).max(100),
   residenceId: z.string().uuid(),
+  universityId: optionalUuid,
+  universityCampusId: optionalUuid,
   hometown: z.string().trim().max(120).optional(),
   nationalId: z.string().trim().max(80).optional(),
   studentId: z.string().trim().max(80).optional(),
@@ -33,6 +46,8 @@ const updateResidentSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   phone: z.string().trim().max(40).optional(),
   residenceId: z.string().uuid(),
+  universityId: optionalUuid,
+  universityCampusId: optionalUuid,
   password: z.string().min(8).max(100).optional(),
   hometown: z.string().trim().max(120).optional(),
   nationalId: z.string().trim().max(80).optional(),
@@ -82,6 +97,52 @@ async function assertResidenceExists(residenceId: string) {
   return row ?? null;
 }
 
+async function resolveUniversityFields(
+  universityId: string | undefined,
+  universityCampusId: string | undefined,
+): Promise<
+  | { ok: true; universityId: string | null; universityCampusId: string | null }
+  | { ok: false; error: string }
+> {
+  if (!universityId) {
+    return { ok: true, universityId: null, universityCampusId: null };
+  }
+
+  if (!universityCampusId) {
+    return {
+      ok: false,
+      error: "Select the university campus that matches the school.",
+    };
+  }
+
+  const [campus] = await db
+    .select({
+      id: universityCampuses.id,
+      universityId: universityCampuses.universityId,
+      isActive: universityCampuses.isActive,
+    })
+    .from(universityCampuses)
+    .where(eq(universityCampuses.id, universityCampusId))
+    .limit(1);
+
+  if (!campus || !campus.isActive) {
+    return { ok: false, error: "Select a valid university campus." };
+  }
+
+  if (campus.universityId !== universityId) {
+    return {
+      ok: false,
+      error: "That campus does not belong to the selected university.",
+    };
+  }
+
+  return {
+    ok: true,
+    universityId,
+    universityCampusId,
+  };
+}
+
 function emptyToNull(value: string | undefined) {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
@@ -100,6 +161,8 @@ export async function createResidentAction(
     phone: formData.get("phone") || undefined,
     password: formData.get("password"),
     residenceId: formData.get("residenceId"),
+    universityId: formData.get("universityId") || undefined,
+    universityCampusId: formData.get("universityCampusId") || undefined,
     hometown: formData.get("hometown") || undefined,
     nationalId: formData.get("nationalId") || undefined,
     studentId: formData.get("studentId") || undefined,
@@ -127,6 +190,14 @@ export async function createResidentAction(
     return { error: "Select an active residence." };
   }
 
+  const school = await resolveUniversityFields(
+    parsed.data.universityId,
+    parsed.data.universityCampusId,
+  );
+  if (!school.ok) {
+    return { error: school.error };
+  }
+
   const passwordHash = await hash(parsed.data.password, 12);
 
   try {
@@ -139,6 +210,8 @@ export async function createResidentAction(
         phone: emptyToNull(parsed.data.phone),
         role: "RESIDENT",
         residenceId: parsed.data.residenceId,
+        universityId: school.universityId,
+        universityCampusId: school.universityCampusId,
         hometown: emptyToNull(parsed.data.hometown),
         nationalId: emptyToNull(parsed.data.nationalId),
         studentId: emptyToNull(parsed.data.studentId),
@@ -174,6 +247,8 @@ export async function updateResidentAction(
     fullName: formData.get("fullName"),
     phone: formData.get("phone") || undefined,
     residenceId: formData.get("residenceId"),
+    universityId: formData.get("universityId") || undefined,
+    universityCampusId: formData.get("universityCampusId") || undefined,
     password:
       typeof passwordRaw === "string" && passwordRaw.length > 0
         ? passwordRaw
@@ -218,10 +293,20 @@ export async function updateResidentAction(
     return { error: "Select an active residence." };
   }
 
+  const school = await resolveUniversityFields(
+    parsed.data.universityId,
+    parsed.data.universityCampusId,
+  );
+  if (!school.ok) {
+    return { error: school.error };
+  }
+
   const updates: {
     fullName: string;
     phone: string | null;
     residenceId: string;
+    universityId: string | null;
+    universityCampusId: string | null;
     hometown: string | null;
     nationalId: string | null;
     studentId: string | null;
@@ -232,6 +317,8 @@ export async function updateResidentAction(
     fullName: parsed.data.fullName,
     phone: emptyToNull(parsed.data.phone),
     residenceId: parsed.data.residenceId,
+    universityId: school.universityId,
+    universityCampusId: school.universityCampusId,
     hometown: emptyToNull(parsed.data.hometown),
     nationalId: emptyToNull(parsed.data.nationalId),
     studentId: emptyToNull(parsed.data.studentId),

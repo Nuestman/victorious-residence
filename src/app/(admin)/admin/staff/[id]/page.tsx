@@ -27,15 +27,14 @@ export default async function AdminStaffEditPage({ params }: PageProps) {
 
   return (
     <PortalShell
-      title={member.fullName}
-      description="Staff profile and account settings."
+      title="Staff profile"
+      description="Account settings and hostel assignment."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
       role={session.user.role}
     >
       <StaffDetail
-        listHref="/admin/people?tab=staff"
         assignableRoles={assignableRoles}
         residences={residences}
         member={member}

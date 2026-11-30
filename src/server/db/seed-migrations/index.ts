@@ -5,12 +5,13 @@ import { migration as m0001 } from "./0001_replace_placeholder_captions";
 import { migration as m0002 } from "./0002_remove_retired_facility_media";
 import { migration as m0003 } from "./0003_fill_legacy_contact_fields";
 import { migration as m0004 } from "./0004_refresh_legacy_room_type_copy";
+import { migration as m0005 } from "./0005_ghana_universities";
 import type { SeedMigration } from "./types";
 
 config({ path: ".env.local" });
 config({ path: ".env" });
 
-const migrations: SeedMigration[] = [m0001, m0002, m0003, m0004];
+const migrations: SeedMigration[] = [m0001, m0002, m0003, m0004, m0005];
 
 async function ensureSeedMigrationsTable(
   db: import("./types").SeedDb,

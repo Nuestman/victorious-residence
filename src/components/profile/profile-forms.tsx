@@ -9,8 +9,10 @@ import {
 } from "react";
 
 import { ActionStatus } from "@/components/admin/action-status";
+import { PortalModal } from "@/components/portal";
 import { PortalIcon } from "@/components/portal-icons";
 import { UserAvatar } from "@/components/site/user-avatar";
+import { UniversityCampusFields } from "@/components/staff/university-campus-fields";
 import { AVATAR_MAX_BYTES, AVATAR_MAX_LABEL } from "@/lib/avatar";
 import {
   ID_DOCUMENT_MAX_BYTES,
@@ -23,6 +25,7 @@ import {
   updateProfileAction,
   type ProfileActionState,
 } from "@/server/actions/profile";
+import type { UniversityOption } from "@/server/queries/universities";
 
 const initialState: ProfileActionState = {};
 
@@ -50,6 +53,8 @@ export type ProfileFormUser = {
   avatarUrl: string | null;
   role: string;
   residenceName: string | null;
+  universityId?: string | null;
+  universityCampusId?: string | null;
 };
 
 function IdCardUploadField({
@@ -194,7 +199,13 @@ function IdCardUploadField({
   );
 }
 
-export function ProfileDetailsForm({ user }: { user: ProfileFormUser }) {
+export function ProfileDetailsForm({
+  user,
+  universities = [],
+}: {
+  user: ProfileFormUser;
+  universities?: UniversityOption[];
+}) {
   const [state, formAction, pending] = useActionState(
     updateProfileAction,
     initialState,
@@ -247,6 +258,12 @@ export function ProfileDetailsForm({ user }: { user: ProfileFormUser }) {
 
         {isResident ? (
           <>
+            <UniversityCampusFields
+              universities={universities}
+              defaultUniversityId={user.universityId}
+              defaultCampusId={user.universityCampusId}
+            />
+
             <IdCardUploadField
               label="National ID / Ghana Card"
               numberName="nationalId"
@@ -310,58 +327,172 @@ export function ProfileAvatarForm({ user }: { user: ProfileFormUser }) {
   );
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
+  const uploadFormRef = useRef<HTMLFormElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
-
-  function clearFile() {
-    setFile(null);
-    setLocalError(null);
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-  }
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const isResident = user.role === "RESIDENT";
 
   function onFileChange(event: ChangeEvent<HTMLInputElement>) {
     const next = event.target.files?.[0] ?? null;
     if (!next) {
-      setFile(null);
       setLocalError(null);
       return;
     }
     if (next.size > AVATAR_MAX_BYTES) {
-      clearFile();
       setLocalError(`Photo must be under ${AVATAR_MAX_LABEL}.`);
+      if (inputRef.current) {
+        inputRef.current.value = "";
+      }
       return;
     }
     setLocalError(null);
-    setFile(next);
+    uploadFormRef.current?.requestSubmit();
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="button"
-          onClick={() => setPreviewOpen(true)}
-          className="rounded-full ring-2 ring-forest/15 transition hover:ring-forest/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-          aria-label="View larger profile photo"
-        >
-          <UserAvatar
-            name={user.fullName}
-            imageUrl={user.avatarUrl}
-            size="xl"
-          />
-        </button>
-        <div className="text-sm text-ink/70">
-          <p className="font-medium text-ink">{user.fullName}</p>
-          <p>
-            {user.role}
-            {user.residenceName ? ` · ${user.residenceName}` : ""}
-          </p>
-          <p className="mt-1 text-xs text-ink/50">Click photo to enlarge</p>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        <div className="relative mx-auto aspect-square w-full max-w-md shrink-0 overflow-hidden rounded-2xl bg-cream sm:mx-0 lg:w-80 lg:max-w-none xl:w-96">
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="absolute inset-0 transition hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            aria-label="View larger profile photo"
+          >
+            <UserAvatar
+              name={user.fullName}
+              imageUrl={user.avatarUrl}
+              fill="cover"
+            />
+          </button>
+
+          <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+            <form ref={uploadFormRef} action={uploadAction}>
+              <input
+                ref={inputRef}
+                id={inputId}
+                name="avatar"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                required
+                onChange={onFileChange}
+                className="sr-only"
+              />
+              <label
+                htmlFor={inputId}
+                aria-label={user.avatarUrl ? "Replace photo" : "Upload photo"}
+                title={user.avatarUrl ? "Replace photo" : "Upload photo"}
+                className={`inline-flex cursor-pointer items-center justify-center rounded-md border border-ink/15 bg-white p-2 text-ink shadow-sm hover:bg-cream ${
+                  uploadPending ? "pointer-events-none opacity-60" : ""
+                }`}
+              >
+                <PortalIcon name="edit" className="h-4 w-4" />
+              </label>
+            </form>
+
+            {user.avatarUrl ? (
+              <button
+                type="button"
+                onClick={() => setRemoveOpen(true)}
+                disabled={removePending}
+                aria-label="Remove photo"
+                title="Remove photo"
+                className="inline-flex items-center justify-center rounded-md border border-red-200 bg-red-50 p-2 text-red-800 shadow-sm hover:bg-red-100 disabled:opacity-60"
+              >
+                <PortalIcon name="trash" className="h-4 w-4" />
+              </button>
+            ) : null}
+          </div>
+
+          {uploadPending ? (
+            <div className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center bg-ink/35">
+              <p className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-ink">
+                Uploading…
+              </p>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="relative min-w-0 flex-1 rounded-2xl border border-ink/10 bg-white px-5 py-5 sm:px-6">
+          <div className="space-y-2 border-b border-ink/10 pb-5">
+            <h2 className="font-display text-3xl leading-tight break-words text-ink sm:text-4xl lg:text-5xl">
+              {user.fullName}
+            </h2>
+            <p className="text-base break-words text-ink/60 sm:text-lg lg:text-xl">
+              {user.email}
+              {user.phone ? ` · ${user.phone}` : ""}
+            </p>
+          </div>
+          <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+            <div className="space-y-1">
+              <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                Role
+              </dt>
+              <dd className="font-medium text-ink">{user.role}</dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                Hostel
+              </dt>
+              <dd className="font-medium break-words text-ink">
+                {user.residenceName ?? "—"}
+              </dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                Phone
+              </dt>
+              <dd className="font-medium text-ink">{user.phone ?? "—"}</dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                Hometown
+              </dt>
+              <dd className="font-medium break-words text-ink">
+                {user.hometown ?? "—"}
+              </dd>
+            </div>
+            {isResident ? (
+              <>
+                <div className="space-y-1">
+                  <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                    National ID
+                  </dt>
+                  <dd className="font-medium break-words text-ink">
+                    {user.nationalId ?? "—"}
+                  </dd>
+                </div>
+                <div className="space-y-1">
+                  <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                    Student ID
+                  </dt>
+                  <dd className="font-medium break-words text-ink">
+                    {user.studentId ?? "—"}
+                  </dd>
+                </div>
+              </>
+            ) : null}
+            <div className="space-y-1 sm:col-span-2">
+              <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                Emergency contact
+              </dt>
+              <dd className="font-medium break-words text-ink">
+                {user.emergencyContactName || user.emergencyContactPhone
+                  ? [user.emergencyContactName, user.emergencyContactPhone]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : "—"}
+              </dd>
+            </div>
+          </dl>
         </div>
       </div>
+
+      <ActionStatus
+        error={localError || uploadState.error || removeState.error}
+        success={uploadState.success || removeState.success}
+      />
 
       {previewOpen ? (
         <div
@@ -396,99 +527,30 @@ export function ProfileAvatarForm({ user }: { user: ProfileFormUser }) {
         </div>
       ) : null}
 
-      <div className="space-y-3">
-        <form action={uploadAction} className="space-y-3">
-          <div className="rounded-md border border-dashed border-forest/35 bg-forest/5 p-3">
-            <div className="mb-2">
-              <p className="text-sm font-semibold text-forest">
-                {user.avatarUrl ? "Replace photo" : "Upload photo"}
-              </p>
-              <p className="text-xs text-ink/60">
-                JPEG, PNG, or WebP · max {AVATAR_MAX_LABEL}
-              </p>
-            </div>
-
-            <input
-              ref={inputRef}
-              id={inputId}
-              name="avatar"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              required={!file}
-              onChange={onFileChange}
-              className="sr-only"
-            />
-
-            {!file ? (
-              <label
-                htmlFor={inputId}
-                className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-forest/20 bg-white px-3 py-3 text-sm font-medium text-forest transition hover:border-forest hover:bg-cream/70"
-              >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-forest text-cream">
-                  <PortalIcon name="plus" className="h-3.5 w-3.5" />
-                </span>
-                Choose photo
-              </label>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-forest/15 bg-white px-3 py-2.5">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-ink">
-                    {file.name}
-                  </p>
-                  <p className="text-xs text-ink/55">
-                    {formatFileSize(file.size)} · ready to upload
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <label
-                    htmlFor={inputId}
-                    className="cursor-pointer rounded-md border border-ink/15 px-2.5 py-1 text-xs font-medium text-ink"
-                  >
-                    Replace
-                  </label>
-                  <button
-                    type="button"
-                    onClick={clearFile}
-                    className="rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-800"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {localError ? (
-              <p className="mt-2 text-sm text-red-700">{localError}</p>
-            ) : null}
-          </div>
-
-          <ActionStatus
-            error={uploadState.error || removeState.error}
-            success={uploadState.success || removeState.success}
-          />
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="submit"
-              disabled={uploadPending || !file}
-              className="rounded-md bg-forest px-4 py-2 text-sm font-medium text-cream disabled:opacity-60"
-            >
-              {uploadPending ? "Uploading…" : "Save photo"}
-            </button>
-            {user.avatarUrl ? (
-              <button
-                type="submit"
-                formAction={removeAction}
-                formNoValidate
-                disabled={removePending}
-                className="rounded-md border border-ink/20 px-3 py-2 text-sm font-medium text-ink disabled:opacity-60"
-              >
-                {removePending ? "Removing…" : "Remove current photo"}
-              </button>
-            ) : null}
-          </div>
+      <PortalModal
+        open={removeOpen}
+        onClose={() => setRemoveOpen(false)}
+        title="Remove photo"
+        description="Remove your current profile photo? You can upload a new one anytime."
+      >
+        <form action={removeAction} className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setRemoveOpen(false)}
+            className="inline-flex items-center rounded-md border border-ink/15 bg-white px-4 py-2.5 text-sm font-medium text-ink"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={removePending}
+            className="inline-flex items-center gap-2 rounded-md border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-800 disabled:opacity-60"
+          >
+            <PortalIcon name="trash" className="h-4 w-4" />
+            {removePending ? "Removing…" : "Remove photo"}
+          </button>
         </form>
-      </div>
+      </PortalModal>
     </div>
   );
 }

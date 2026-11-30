@@ -6,6 +6,7 @@ import { listActiveResidences } from "@/server/admin-residence";
 import { requireRole } from "@/server/auth/guards";
 import { getUpgradeBedOptions } from "@/server/queries/bookings";
 import { getResidentProfile } from "@/server/queries/residents";
+import { listUniversitiesWithCampuses } from "@/server/queries/universities";
 
 export const instant = false;
 
@@ -32,8 +33,11 @@ export default async function ManagerResidentDetailPage({
     notFound();
   }
 
-  const residences = await listActiveResidences();
-  const campus = residences.filter((row) => row.id === session.user.residenceId);
+  const [residences, universities] = await Promise.all([
+    listActiveResidences(),
+    listUniversitiesWithCampuses(),
+  ]);
+  const hostel = residences.filter((row) => row.id === session.user.residenceId);
   const upgradeOptions = profile.activeAllocation
     ? await getUpgradeBedOptions(
         profile.activeAllocation.residenceId,
@@ -43,17 +47,17 @@ export default async function ManagerResidentDetailPage({
 
   return (
     <PortalShell
-      title={profile.resident.fullName}
-      description={profile.resident.email}
+      title="Resident profile"
+      description="Contact details, school, and booking history."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
       role={session.user.role}
     >
       <ResidentDetail
-        listHref="/manager/people?tab=residents"
         reviewBasePath="/manager/reviews"
-        residences={campus.length > 0 ? campus : residences}
+        residences={hostel.length > 0 ? hostel : residences}
+        universities={universities}
         lockedResidenceId={session.user.residenceId}
         resident={profile.resident}
         activeAllocation={profile.activeAllocation}

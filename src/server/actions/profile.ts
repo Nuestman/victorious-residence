@@ -9,7 +9,7 @@ import { storeAvatar } from "@/lib/avatar";
 import { storeIdDocument } from "@/lib/id-document";
 import { requireSession } from "@/server/auth/guards";
 import { db } from "@/server/db";
-import { auditLogs, users } from "@/server/db/schema";
+import { auditLogs, universityCampuses, users } from "@/server/db/schema";
 
 export type ProfileActionState = {
   error?: string;
@@ -24,6 +24,12 @@ const optionalText = (max: number) =>
     .optional()
     .transform((value) => (value && value.length > 0 ? value : null));
 
+const optionalUuid = z.preprocess(
+  (value) =>
+    typeof value === "string" && value.trim() ? value.trim() : undefined,
+  z.string().uuid().optional(),
+);
+
 const profileSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   phone: optionalText(40),
@@ -32,6 +38,8 @@ const profileSchema = z.object({
   hometown: optionalText(120),
   emergencyContactName: optionalText(120),
   emergencyContactPhone: optionalText(40),
+  universityId: optionalUuid,
+  universityCampusId: optionalUuid,
 });
 
 const passwordSchema = z
@@ -85,6 +93,8 @@ export async function updateProfileAction(
     hometown: formData.get("hometown") || undefined,
     emergencyContactName: formData.get("emergencyContactName") || undefined,
     emergencyContactPhone: formData.get("emergencyContactPhone") || undefined,
+    universityId: formData.get("universityId") || undefined,
+    universityCampusId: formData.get("universityCampusId") || undefined,
   });
 
   if (!parsed.success) {
@@ -98,6 +108,8 @@ export async function updateProfileAction(
       studentId: users.studentId,
       nationalIdImageUrl: users.nationalIdImageUrl,
       studentIdImageUrl: users.studentIdImageUrl,
+      universityId: users.universityId,
+      universityCampusId: users.universityCampusId,
     })
     .from(users)
     .where(eq(users.id, session.user.id))
@@ -112,12 +124,39 @@ export async function updateProfileAction(
   let studentId = current.studentId;
   let nationalIdImageUrl = current.nationalIdImageUrl;
   let studentIdImageUrl = current.studentIdImageUrl;
+  let universityId = current.universityId;
+  let universityCampusId = current.universityCampusId;
   const imageFields: string[] = [];
 
   // ID numbers + card photos are resident verification fields only.
   if (isResident) {
     nationalId = parsed.data.nationalId;
     studentId = parsed.data.studentId;
+
+    if (parsed.data.universityId) {
+      if (!parsed.data.universityCampusId) {
+        return {
+          error: "Select the university campus that matches the school.",
+        };
+      }
+      const [campus] = await db
+        .select({
+          id: universityCampuses.id,
+          universityId: universityCampuses.universityId,
+          isActive: universityCampuses.isActive,
+        })
+        .from(universityCampuses)
+        .where(eq(universityCampuses.id, parsed.data.universityCampusId))
+        .limit(1);
+      if (!campus?.isActive || campus.universityId !== parsed.data.universityId) {
+        return { error: "That campus does not belong to the selected university." };
+      }
+      universityId = parsed.data.universityId;
+      universityCampusId = parsed.data.universityCampusId;
+    } else {
+      universityId = null;
+      universityCampusId = null;
+    }
 
     const nationalIdFile = formData.get("nationalIdImage");
     if (nationalIdFile instanceof File && nationalIdFile.size > 0) {
@@ -158,6 +197,9 @@ export async function updateProfileAction(
       hometown: parsed.data.hometown,
       emergencyContactName: parsed.data.emergencyContactName,
       emergencyContactPhone: parsed.data.emergencyContactPhone,
+      ...(isResident
+        ? { universityId, universityCampusId }
+        : {}),
     })
     .where(eq(users.id, session.user.id));
 

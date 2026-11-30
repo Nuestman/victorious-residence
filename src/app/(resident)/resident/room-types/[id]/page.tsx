@@ -56,13 +56,6 @@ export default async function RoomTypeBedsPage({
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <Link
-        href="/resident/browse"
-        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-      >
-        Back to browse rooms
-      </Link>
-
       {images.length > 0 ? <PhotoGallery images={images} /> : null}
       {summary.description ? (
         <p className="leading-7 text-ink/80">{summary.description}</p>

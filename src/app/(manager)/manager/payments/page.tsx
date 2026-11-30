@@ -1,8 +1,7 @@
-import { SectionCard } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
-import { BalancesList } from "@/components/staff/balances-list";
+import { PaymentsDashboard } from "@/components/staff/payments-dashboard";
 import { requireRole } from "@/server/auth/guards";
-import { listOutstandingBalances } from "@/server/queries/balances";
+import { getPaymentsDashboard } from "@/server/queries/balances";
 
 export const instant = false;
 
@@ -10,22 +9,27 @@ export default async function ManagerPaymentsPage() {
   const session = await requireRole("MANAGER", "/manager/payments");
   const residenceId =
     session.user.role === "MANAGER" ? session.user.residenceId : null;
-  const rows = await listOutstandingBalances({
+  const dashboard = await getPaymentsDashboard({
     residenceId: residenceId ?? undefined,
   });
 
   return (
     <PortalShell
       title="Payments"
-      description="Track full vs partial payments and email residents who still owe a balance."
+      description="Track accommodation fees, reconcile deposits, and keep balances in view."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <SectionCard title="Outstanding balances">
-        <BalancesList rows={rows} reviewBasePath="/manager/reviews" />
-      </SectionCard>
+      <PaymentsDashboard
+        reviewBasePath="/manager/reviews"
+        stats={dashboard.stats}
+        weeklyCollections={dashboard.weeklyCollections}
+        outstandingPreview={dashboard.outstandingPreview}
+        outstanding={dashboard.outstanding}
+        recentTransactions={dashboard.recentTransactions}
+      />
     </PortalShell>
   );
 }

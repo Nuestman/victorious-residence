@@ -3,11 +3,13 @@
 import { useActionState } from "react";
 
 import { ActionStatus } from "@/components/admin/action-status";
+import { UniversityCampusFields } from "@/components/staff/university-campus-fields";
 import {
   createResidentAction,
   updateResidentAction,
   type ResidentActionState,
 } from "@/server/actions/residents";
+import type { UniversityOption } from "@/server/queries/universities";
 
 const initialState: ResidentActionState = {};
 
@@ -17,11 +19,13 @@ type ResidentFormProps =
   | {
       mode: "create";
       residences: ResidenceOption[];
+      universities: UniversityOption[];
       lockedResidenceId?: string | null;
     }
   | {
       mode: "edit";
       residences: ResidenceOption[];
+      universities: UniversityOption[];
       lockedResidenceId?: string | null;
       resident: {
         id: string;
@@ -29,6 +33,8 @@ type ResidentFormProps =
         email: string;
         phone: string | null;
         residenceId: string | null;
+        universityId?: string | null;
+        universityCampusId?: string | null;
         hometown?: string | null;
         nationalId?: string | null;
         studentId?: string | null;
@@ -51,6 +57,8 @@ export function ResidentForm(props: ResidentFormProps) {
           phone: "",
           residenceId:
             props.lockedResidenceId ?? props.residences[0]?.id ?? "",
+          universityId: "",
+          universityCampusId: "",
           hometown: "",
           nationalId: "",
           studentId: "",
@@ -113,7 +121,7 @@ export function ResidentForm(props: ResidentFormProps) {
 
       {!residenceLocked ? (
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-ink">Residence</span>
+          <span className="text-sm font-medium text-ink">Hostel</span>
           <select
             name="residenceId"
             required
@@ -128,10 +136,16 @@ export function ResidentForm(props: ResidentFormProps) {
           </select>
         </label>
       ) : (
-        <p className="text-sm text-ink/65">Residence locked to your campus.</p>
+        <p className="text-sm text-ink/65">Hostel locked to your assignment.</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <UniversityCampusFields
+          universities={props.universities}
+          defaultUniversityId={defaults.universityId}
+          defaultCampusId={defaults.universityCampusId}
+        />
+
         <label className="block space-y-1.5">
           <span className="text-sm font-medium text-ink">Hometown</span>
           <input

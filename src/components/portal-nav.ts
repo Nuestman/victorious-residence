@@ -28,6 +28,7 @@ export type PortalIconName =
   | "plus"
   | "edit"
   | "trash"
+  | "view"
   | "login";
 
 export type PortalLink = {
@@ -40,7 +41,6 @@ const adminLinks: PortalLink[] = [
   { href: "/admin", label: "Overview", icon: "overview" },
   { href: "/admin/residences", label: "Residences", icon: "residences" },
   { href: "/admin/rooms", label: "Rooms", icon: "roomTypes" },
-  { href: "/admin/occupancy", label: "Occupancy", icon: "occupancy" },
   { href: "/admin/people", label: "People", icon: "residents" },
   { href: "/admin/payments", label: "Payments", icon: "payments" },
   { href: "/admin/inquiries", label: "Messages", icon: "inquiries" },
@@ -114,7 +114,8 @@ export function isPortalLinkActive(pathname: string, href: string): boolean {
     return (
       matchesBranch(pathname, "/admin/rooms") ||
       matchesBranch(pathname, "/admin/room-types") ||
-      matchesBranch(pathname, "/admin/provision")
+      matchesBranch(pathname, "/admin/provision") ||
+      matchesBranch(pathname, "/admin/occupancy")
     );
   }
 

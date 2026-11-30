@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
@@ -42,21 +41,14 @@ export default async function AdminResidenceEditPage({ params }: PageProps) {
   return (
     <PortalShell
       title={residence.name}
-      description="Update campus details, contact lines, and showcase photos."
+      description="Update hostel details, contact lines, and showcase photos."
       userId={session.user.id}
       userName={session.user.name}
       userEmail={session.user.email}
       role={session.user.role}
     >
-      <Link
-        href="/admin/residences"
-        className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-      >
-        Back to residences
-      </Link>
-
       <div className="grid gap-8 lg:grid-cols-2">
-        <SectionCard title="Campus details">
+        <SectionCard title="Hostel details">
           <ResidenceForm mode="edit" residence={residence} />
         </SectionCard>
         <SectionCard

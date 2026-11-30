@@ -38,10 +38,24 @@ export default async function ManagerResidentDetailPage({
     listUniversitiesWithCampuses(),
   ]);
   const hostel = residences.filter((row) => row.id === session.user.residenceId);
-  const upgradeOptions = profile.activeAllocation
+  const pendingBooking = profile.bookingHistory.find(
+    (row) => row.paymentStatus === "PENDING",
+  );
+  const manageTarget = profile.activeAllocation
+    ? {
+        residenceId: profile.activeAllocation.residenceId,
+        bedSpaceId: profile.activeAllocation.bedSpaceId,
+      }
+    : pendingBooking?.residenceId && pendingBooking.bedSpaceId
+      ? {
+          residenceId: pendingBooking.residenceId,
+          bedSpaceId: pendingBooking.bedSpaceId,
+        }
+      : null;
+  const upgradeOptions = manageTarget
     ? await getUpgradeBedOptions(
-        profile.activeAllocation.residenceId,
-        profile.activeAllocation.bedSpaceId,
+        manageTarget.residenceId,
+        manageTarget.bedSpaceId,
       )
     : [];
 

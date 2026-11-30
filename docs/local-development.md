@@ -49,7 +49,7 @@ npm run db:seed
 npm run db:seed:migrate
 ```
 
-Schema through **`0009_universities_and_campuses`** is required for resident school fields. If `db:sync` reports pending migrations after pulling `0.8.0+`, run it again on this Neon branch before testing profile/people forms.
+Schema through **`0012_user_house_rules`** is required for resident school fields, house-rules acceptance, and cancelled/expired/rejected labels. If `db:sync` reports pending migrations after pulling `0.8.0+` / `0.9.0`, run it again on this Neon branch before testing profile/people forms or the booking agreement step.
 
 5. Run the app:
 

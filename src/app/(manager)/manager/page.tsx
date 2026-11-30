@@ -4,11 +4,13 @@ import { Suspense } from "react";
 
 import {
   DashboardStats,
+  PortalIconLink,
   PortalTable,
   SectionCard,
   StatusPill,
 } from "@/components/portal";
 import { PortalShell } from "@/components/portal-shell";
+import { getBookingStatusDisplay } from "@/lib/booking";
 import { requireRole } from "@/server/auth/guards";
 import { db } from "@/server/db";
 import { duringRequest } from "@/server/db/request";
@@ -180,12 +182,12 @@ async function ManagerContent() {
               header: "",
               className: "text-right",
               cell: (row) => (
-                <Link
+                <PortalIconLink
                   href={`/manager/reviews/${row.id}`}
-                  className="rounded-md bg-forest px-3 py-1.5 text-sm font-medium text-cream"
-                >
-                  Review
-                </Link>
+                  label={`Review ${row.residentName}`}
+                  icon="view"
+                  tone="primary"
+                />
               ),
             },
           ]}
@@ -214,13 +216,15 @@ async function ManagerContent() {
               key: "status",
               header: "Status",
               cell: (row) => {
-                const tone =
-                  row.paymentStatus === "SUCCESS"
-                    ? "ok"
-                    : row.paymentStatus === "FAILED"
-                      ? "danger"
-                      : "warn";
-                return <StatusPill tone={tone}>{row.paymentStatus}</StatusPill>;
+                const status = getBookingStatusDisplay({
+                  paymentStatus: row.paymentStatus,
+                  closedReason: row.closedReason,
+                  reviewNote: row.reviewNote,
+                  hasDepositProof: Boolean(row.receiptUrl),
+                });
+                return (
+                  <StatusPill tone={status.tone}>{status.label}</StatusPill>
+                );
               },
             },
             {
@@ -237,12 +241,11 @@ async function ManagerContent() {
               header: "",
               className: "text-right",
               cell: (row) => (
-                <Link
+                <PortalIconLink
                   href={`/manager/reviews/${row.id}`}
-                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                >
-                  View
-                </Link>
+                  label={`View ${row.residentName}`}
+                  icon="view"
+                />
               ),
             },
           ]}

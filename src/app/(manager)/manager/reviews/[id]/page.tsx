@@ -7,7 +7,7 @@ import { PortalShell } from "@/components/portal-shell";
 import { UserAvatar } from "@/components/site/user-avatar";
 import { PaymentBalanceSummary } from "@/components/staff/payment-balance-summary";
 import { PaymentReminderButton } from "@/components/staff/payment-reminder-button";
-import { getPaymentBalance } from "@/lib/booking";
+import { getBookingStatusDisplay, getPaymentBalance } from "@/lib/booking";
 import { expireBookingById } from "@/server/actions/bookings";
 import { requireRole } from "@/server/auth/guards";
 import {
@@ -56,12 +56,12 @@ export default async function ManagerReviewDetailPage({
     ? await getUpgradeBedOptions(booking.residenceId, booking.bedSpaceId)
     : [];
 
-  const statusTone =
-    booking.paymentStatus === "SUCCESS"
-      ? "ok"
-      : booking.paymentStatus === "FAILED"
-        ? "danger"
-        : "warn";
+  const status = getBookingStatusDisplay({
+    paymentStatus: booking.paymentStatus,
+    closedReason: booking.closedReason,
+    reviewNote: booking.reviewNote,
+    hasDepositProof: Boolean(booking.receiptUrl),
+  });
 
   return (
     <PortalShell
@@ -90,9 +90,7 @@ export default async function ManagerReviewDetailPage({
                   Payment status
                 </dt>
                 <dd>
-                  <StatusPill tone={statusTone}>
-                    {booking.paymentStatus}
-                  </StatusPill>
+                  <StatusPill tone={status.tone}>{status.label}</StatusPill>
                 </dd>
               </div>
               <div className="space-y-1">
@@ -109,6 +107,20 @@ export default async function ManagerReviewDetailPage({
                 </dt>
                 <dd className="font-medium text-ink">
                   {booking.paymentReference ?? "—"}
+                </dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="text-xs font-semibold tracking-[0.12em] text-ink/45 uppercase">
+                  Tenancy agreement
+                </dt>
+                <dd className="font-medium text-ink">
+                  {booking.agreementAcceptedAt
+                    ? `Accepted ${booking.agreementAcceptedAt.toLocaleString()}${
+                        booking.agreementVersion
+                          ? ` · v${booking.agreementVersion}`
+                          : ""
+                      }`
+                    : "Not accepted"}
                 </dd>
               </div>
               <div className="space-y-1">

@@ -1,11 +1,10 @@
-import Link from "next/link";
-
 import { BookingManagePanel } from "@/components/booking/booking-manage-panel";
 import type { UpgradeBedOption } from "@/components/booking/upgrade-booking-form";
 import {
   CreateModal,
   DetailGrid,
   type DetailField,
+  PortalIconLink,
   PortalTable,
   SectionCard,
   StatusPill,
@@ -15,7 +14,11 @@ import { DeletePersonButton } from "@/components/staff/delete-person-button";
 import { PaymentBalanceSummary } from "@/components/staff/payment-balance-summary";
 import { PaymentReminderButton } from "@/components/staff/payment-reminder-button";
 import { ResidentForm } from "@/components/staff/resident-form";
-import { getPaymentBalance } from "@/lib/booking";
+import {
+  getBookingStatusDisplay,
+  getPaymentBalance,
+  type BookingClosedReason,
+} from "@/lib/booking";
 import type { UniversityOption } from "@/server/queries/universities";
 
 type ResidenceOption = { id: string; name: string };
@@ -68,28 +71,20 @@ type ResidentDetailProps = {
     amountPaid?: string | null;
     paymentStatus: "PENDING" | "SUCCESS" | "FAILED";
     paymentReference: string | null;
+    receiptUrl?: string | null;
+    closedReason?: BookingClosedReason | null;
     expiresAt: Date;
     createdAt: Date;
     reviewedAt: Date | null;
     reviewNote: string | null;
+    bedSpaceId?: string;
+    residenceId?: string;
     bedLabel: string;
     bedStatus: string;
     roomLabel: string;
     roomTypeName: string;
   }>;
 };
-
-const statusTone = {
-  PENDING: "warn",
-  SUCCESS: "ok",
-  FAILED: "danger",
-} as const;
-
-const statusLabel = {
-  PENDING: "Pending",
-  SUCCESS: "Approved",
-  FAILED: "Failed / rejected",
-} as const;
 
 export function ResidentDetail({
   reviewBasePath,
@@ -113,6 +108,33 @@ export function ResidentDetail({
       ? `${resident.universityCampusName} (${resident.universityCampusTown})`
       : resident.universityCampusName
     : null;
+
+  const pendingBooking = bookingHistory.find(
+    (row) => row.paymentStatus === "PENDING",
+  );
+  const manageableBooking = activeAllocation
+    ? {
+        bookingId: activeAllocation.bookingId,
+        amount: activeAllocation.amount,
+        amountPaid: activeAllocation.amountPaid,
+        paymentStatus: activeAllocation.paymentStatus ?? ("SUCCESS" as const),
+        hasDeposit: Boolean(activeAllocation.amountPaid),
+        isOccupied: true,
+        roomSummary: `${activeAllocation.roomTypeName} · ${activeAllocation.roomLabel}-${activeAllocation.bedLabel}`,
+      }
+    : pendingBooking
+      ? {
+          bookingId: pendingBooking.id,
+          amount: pendingBooking.amount,
+          amountPaid: pendingBooking.amountPaid,
+          paymentStatus: pendingBooking.paymentStatus,
+          hasDeposit: Boolean(
+            pendingBooking.receiptUrl || pendingBooking.amountPaid,
+          ),
+          isOccupied: pendingBooking.bedStatus === "OCCUPIED",
+          roomSummary: `${pendingBooking.roomTypeName} · ${pendingBooking.roomLabel}-${pendingBooking.bedLabel}`,
+        }
+      : null;
 
   return (
     <div className="space-y-8">
@@ -303,29 +325,17 @@ export function ResidentDetail({
             />
             {reviewBasePath ? (
               <div className="flex flex-wrap items-center gap-3">
-                <Link
+                <PortalIconLink
                   href={`${reviewBasePath}/${activeAllocation.bookingId}`}
-                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                >
-                  Open booking
-                </Link>
+                  label="Open booking"
+                  icon="view"
+                />
                 <PaymentReminderButton
                   bookingId={activeAllocation.bookingId}
                   remaining={allocationBalance.remaining}
                 />
               </div>
             ) : null}
-            <BookingManagePanel
-              bookingId={activeAllocation.bookingId}
-              mode="staff"
-              paymentStatus={activeAllocation.paymentStatus ?? "SUCCESS"}
-              hasDeposit={Boolean(activeAllocation.amountPaid)}
-              isOccupied
-              currentAmount={activeAllocation.amount}
-              amountPaid={activeAllocation.amountPaid}
-              upgradeOptions={upgradeOptions}
-              hideHeading
-            />
           </div>
         ) : (
           <p className="text-sm text-ink/60">No occupied bed assigned.</p>
@@ -358,11 +368,17 @@ export function ResidentDetail({
             {
               key: "status",
               header: "Status",
-              cell: (row) => (
-                <StatusPill tone={statusTone[row.paymentStatus]}>
-                  {statusLabel[row.paymentStatus]}
-                </StatusPill>
-              ),
+              cell: (row) => {
+                const status = getBookingStatusDisplay({
+                  paymentStatus: row.paymentStatus,
+                  closedReason: row.closedReason,
+                  reviewNote: row.reviewNote,
+                  hasDepositProof: Boolean(row.receiptUrl),
+                });
+                return (
+                  <StatusPill tone={status.tone}>{status.label}</StatusPill>
+                );
+              },
             },
             {
               key: "balance",
@@ -394,17 +410,35 @@ export function ResidentDetail({
               className: "text-right",
               cell: (row) =>
                 reviewBasePath ? (
-                  <Link
+                  <PortalIconLink
                     href={`${reviewBasePath}/${row.id}`}
-                    className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                  >
-                    Open
-                  </Link>
+                    label={`Open booking ${row.roomLabel}-${row.bedLabel}`}
+                    icon="view"
+                  />
                 ) : null,
             },
           ]}
         />
       </SectionCard>
+
+      {manageableBooking && reviewBasePath ? (
+        <SectionCard
+          title="Manage booking"
+          description={manageableBooking.roomSummary}
+        >
+          <BookingManagePanel
+            bookingId={manageableBooking.bookingId}
+            mode="staff"
+            paymentStatus={manageableBooking.paymentStatus}
+            hasDeposit={manageableBooking.hasDeposit}
+            isOccupied={manageableBooking.isOccupied}
+            currentAmount={manageableBooking.amount}
+            amountPaid={manageableBooking.amountPaid}
+            upgradeOptions={upgradeOptions}
+            hideHeading
+          />
+        </SectionCard>
+      ) : null}
     </div>
   );
 }

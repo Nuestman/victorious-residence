@@ -179,7 +179,7 @@ export function buildPortalBreadcrumbs({
     case "reviews": {
       pushUnique(crumbs, {
         label: "Review queue",
-        href: maybeId ? "/manager/reviews" : undefined,
+        href: maybeId ? `/${root}/reviews` : undefined,
       });
       if (maybeId && isUuid(maybeId)) {
         pushUnique(crumbs, { label: pageTitle });
@@ -220,13 +220,26 @@ export function buildPortalBreadcrumbs({
       pushUnique(crumbs, { label: "Browse rooms" });
       break;
     }
+    case "agreement": {
+      pushUnique(crumbs, { label: "House rules" });
+      break;
+    }
     case "bookings": {
       pushUnique(crumbs, {
         label: "My bookings",
         href: maybeId ? "/resident/bookings" : undefined,
       });
       if (maybeId && isUuid(maybeId)) {
-        pushUnique(crumbs, { label: pageTitle });
+        const sub = parts[3];
+        if (sub === "agreement") {
+          pushUnique(crumbs, {
+            label: pageTitle,
+            href: `/resident/bookings/${maybeId}`,
+          });
+          pushUnique(crumbs, { label: "Tenancy agreement" });
+        } else {
+          pushUnique(crumbs, { label: pageTitle });
+        }
       }
       break;
     }

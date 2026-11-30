@@ -1,3 +1,5 @@
+import { eq } from "drizzle-orm";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BookingManagePanel } from "@/components/booking/booking-manage-panel";
@@ -9,11 +11,15 @@ import {
 import { PortalShell } from "@/components/portal-shell";
 import { PaymentProofForm } from "@/components/resident/payment-proof-form";
 import {
+  getBookingStatusDisplay,
   MIN_RESERVATION_DEPOSIT_GHS,
   parseMoneyAmount,
 } from "@/lib/booking";
+import { hasAcceptedCurrentAgreement } from "@/lib/tenancy-agreement";
 import { expireBookingById } from "@/server/actions/bookings";
 import { requireRole } from "@/server/auth/guards";
+import { db } from "@/server/db";
+import { users } from "@/server/db/schema";
 import {
   getBookingForResident,
   getUpgradeBedOptions,
@@ -53,6 +59,25 @@ export default async function BookingDetailPage({
     !booking.receiptUrl &&
     booking.expiresAt.getTime() >= Date.now();
 
+  const [resident] = await db
+    .select({
+      houseRulesAcceptedAt: users.houseRulesAcceptedAt,
+      houseRulesVersion: users.houseRulesVersion,
+    })
+    .from(users)
+    .where(eq(users.id, session.user.id))
+    .limit(1);
+
+  const agreementAccepted =
+    hasAcceptedCurrentAgreement({
+      agreementAcceptedAt: booking.agreementAcceptedAt,
+      agreementVersion: booking.agreementVersion,
+    }) ||
+    hasAcceptedCurrentAgreement({
+      agreementAcceptedAt: resident?.houseRulesAcceptedAt ?? null,
+      agreementVersion: resident?.houseRulesVersion ?? null,
+    });
+
   const reserved =
     booking.paymentStatus === "PENDING" && Boolean(booking.receiptUrl);
   const paid = booking.amountPaid ? parseMoneyAmount(booking.amountPaid) : null;
@@ -67,17 +92,12 @@ export default async function BookingDetailPage({
     ? await getUpgradeBedOptions(booking.residenceId, booking.bedSpaceId)
     : [];
 
-  const statusLabel =
-    booking.paymentStatus === "PENDING" && reserved
-      ? "Deposit submitted — awaiting review"
-      : booking.paymentStatus;
-
-  const statusTone =
-    booking.paymentStatus === "SUCCESS"
-      ? "ok"
-      : booking.paymentStatus === "FAILED"
-        ? "danger"
-        : "warn";
+  const status = getBookingStatusDisplay({
+    paymentStatus: booking.paymentStatus,
+    closedReason: booking.closedReason,
+    reviewNote: booking.reviewNote,
+    hasDepositProof: reserved,
+  });
 
   return (
     <PortalShell
@@ -93,7 +113,7 @@ export default async function BookingDetailPage({
           fields={[
             {
               label: "Status",
-              value: <StatusPill tone={statusTone}>{statusLabel}</StatusPill>,
+              value: <StatusPill tone={status.tone}>{status.label}</StatusPill>,
             },
             {
               label: "Bed status",
@@ -105,6 +125,32 @@ export default async function BookingDetailPage({
                 reserved || booking.paymentStatus === "SUCCESS"
                   ? "Reserved (deposit on file)"
                   : `Not reserved until GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")}+ deposit`,
+            },
+            {
+              label: "Tenancy agreement",
+              value: agreementAccepted
+                ? `Accepted${
+                    (
+                      booking.agreementAcceptedAt ??
+                      resident?.houseRulesAcceptedAt
+                    )
+                      ? ` ${(
+                          booking.agreementAcceptedAt ??
+                          resident!.houseRulesAcceptedAt!
+                        ).toLocaleString()}`
+                      : ""
+                  }${
+                    (
+                      booking.agreementVersion ??
+                      resident?.houseRulesVersion
+                    )
+                      ? ` · v${
+                          booking.agreementVersion ??
+                          resident?.houseRulesVersion
+                        }`
+                      : ""
+                  }`
+                : "Required before payment",
             },
             {
               label: reserved ? "Application started" : "Apply by",
@@ -168,10 +214,24 @@ export default async function BookingDetailPage({
         </SectionCard>
       ) : null}
 
-      {canSubmitProof ? (
+      {canSubmitProof && !agreementAccepted ? (
+        <SectionCard
+          title="Accept tenancy agreement"
+          description="Read and accept the tenancy agreement before you can submit a deposit or full payment."
+        >
+          <Link
+            href={`/resident/bookings/${booking.id}/agreement`}
+            className="inline-flex items-center justify-center rounded-md bg-forest px-4 py-2.5 text-sm font-medium text-cream"
+          >
+            Read & accept agreement
+          </Link>
+        </SectionCard>
+      ) : null}
+
+      {canSubmitProof && agreementAccepted ? (
         <SectionCard
           title="Pay deposit to reserve"
-          description={`Pay at least GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")} by MoMo or bank transfer (non-refundable). The bed is only reserved after you submit this proof. Full price is GHS ${booking.amount}.`}
+          description={`Pay at least GHS ${MIN_RESERVATION_DEPOSIT_GHS.toLocaleString("en-GH")} by MoMo or bank transfer (non-refundable), or pay the full bed price. The bed is only reserved after you submit this proof. Full price is GHS ${booking.amount}.`}
         >
           <div className="max-w-lg rounded-xl border border-forest/20 bg-cream/60 p-5">
             <PaymentProofForm

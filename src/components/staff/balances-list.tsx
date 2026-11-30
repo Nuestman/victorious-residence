@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-import { PortalTable, StatusPill } from "@/components/portal";
+import { PortalIconLink, PortalTable, StatusPill } from "@/components/portal";
 import { UserAvatar } from "@/components/site/user-avatar";
 import { PaymentBalanceSummary } from "@/components/staff/payment-balance-summary";
 import { PaymentReminderButton } from "@/components/staff/payment-reminder-button";
@@ -95,12 +93,11 @@ export function BalancesList({ rows, reviewBasePath }: BalancesListProps) {
             const balance = getPaymentBalance(row.amount, row.amountPaid);
             return (
               <div className="flex flex-col items-end gap-2">
-                <Link
+                <PortalIconLink
                   href={`${reviewBasePath}/${row.id}`}
-                  className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                >
-                  Open booking
-                </Link>
+                  label={`Open booking for ${row.residentName}`}
+                  icon="view"
+                />
                 <PaymentReminderButton
                   bookingId={row.id}
                   remaining={balance.remaining}

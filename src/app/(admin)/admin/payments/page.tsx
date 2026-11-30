@@ -23,7 +23,7 @@ export default async function AdminPaymentsPage() {
       role={session.user.role}
     >
       <PaymentsDashboard
-        reviewBasePath="/manager/reviews"
+        reviewBasePath="/admin/reviews"
         stats={dashboard.stats}
         weeklyCollections={dashboard.weeklyCollections}
         outstandingPreview={dashboard.outstandingPreview}

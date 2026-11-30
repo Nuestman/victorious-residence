@@ -1,7 +1,7 @@
 # Victorious Residence — Staff training checklist
 
 Use this with the Resident Manager and Admin before December intake.  
-App version: **`0.8.0`** (see portal sidebar footer).
+App version: **`0.9.0`** (see portal sidebar footer).
 
 ## 1. Accounts & access
 
@@ -31,30 +31,33 @@ App version: **`0.8.0`** (see portal sidebar footer).
 
 - [ ] From the public home / rooms page, confirm live availability counts
 - [ ] As resident: **Browse rooms** (`/resident/browse`) → choose a room type → **Apply** (does not lock inventory yet)
-- [ ] Pay a **non-refundable deposit of at least GHS 1,000**, upload reference + receipt
+- [ ] Land on **tenancy agreement** page; read draft terms, check accept, continue to payment
+- [ ] Confirm deposit form is blocked until agreement is accepted
+- [ ] Pay a **non-refundable deposit of at least GHS 1,000** (or full bed price), upload reference + receipt
 - [ ] Confirm the bed becomes **PENDING_PAYMENT** (reserved) after deposit proof
 - [ ] Confirm booking appears under **My bookings**
-- [ ] From booking detail: **upgrade/change room** to another available bed; confirm price/balance update
-- [ ] From booking detail: **cancel** application or residence; confirm bed returns to Available
+- [ ] From booking detail: use **Change room** / **Cancel** buttons (modals) to upgrade or withdraw; confirm bed updates
 
 ## 5. Manager review & payments
 
 - [ ] Open `/manager/reviews` (With deposit proof filter) — confirm only this campus’s bookings
-- [ ] Open a booking, view claimed deposit amount, receipt, and reference
+- [ ] Open a booking, view claimed deposit amount, receipt, reference, and tenancy agreement acceptance
 - [ ] **Approve** (modal) → bed becomes Occupied; resident status SUCCESS
 - [ ] Repeat with another booking and **Reject** (reason required) → bed Available again
+- [ ] On review detail: **Change room** / **Cancel** manage buttons open modals (same pattern as approve/reject)
 - [ ] Confirm Occupancy board matches decisions
-- [ ] Open **People** (`/manager/people`): Residents tab → resident detail (history / allocation)
+- [ ] Open **People** (`/manager/people`): Residents tab → resident detail (history / allocation); manage booking section after history
 - [ ] Open **Payments** (`/manager/payments`): dashboard summary + transactions; outstanding balances; send a payment reminder email
-- [ ] On resident detail or review detail: **upgrade/change room** and **cancel residence** (staff note required)
 - [ ] Open **People → Staff**: create/edit/delete STAFF only (cannot assign MANAGER)
 - [ ] On manager **People → Residents**: create/edit/delete residents only inside the assigned campus
 
 ## 6. Admin ops
 
-- [ ] Open **Payments** (`/admin/payments`) for working-hostel payment dashboard + balances
+- [ ] Open **Review queue** (`/admin/reviews`) for the working hostel; approve/reject and manage booking via modals
+- [ ] Open **Payments** (`/admin/payments`) for working-hostel payment dashboard + balances (links into `/admin/reviews`)
 - [ ] Open **Audit** (`/admin/audit`): search login, campus switch, booking, and inventory actions
-- [ ] Confirm portal breadcrumbs on nested detail pages (resident, staff, room type, residence)
+- [ ] Confirm portal breadcrumbs on nested detail pages (resident, staff, room type, residence, review)
+- [ ] Confirm View/Edit row actions show icons (not text) on People, Residences, Rooms, Reviews, and Payments tables
 
 ## 7. Ops / staging checks
 
@@ -63,7 +66,9 @@ App version: **`0.8.0`** (see portal sidebar footer).
 - [ ] Optional: `BOOKING_APPLICATION_ABANDON_DAYS` (default 14) for unpaid applications
 - [ ] Cron route protected: `/api/cron/expire-bookings` returns 401 without bearer secret
 - [ ] Unpaid applications (no deposit) close after abandon window without locking beds
-- [ ] After deploy: run `npm run db:sync` against the production Neon branch if schema lagged (through `0009`); then `npm run db:seed:migrate` for universities
+- [ ] After deploy: run `npm run db:sync` against the production Neon branch if schema lagged (through `0012`); then `npm run db:seed:migrate` for universities
+- [ ] Confirm cancelled applications show as **Cancelled** (not Failed/expired)
+- [ ] Open **House rules** — shows acceptance date when accepted; after a fresh login without acceptance, lands on rules + form
 - [ ] Mobile: public site, login/register, apply, deposit upload, working-hostel switcher in drawer, and manager review usable on phone
 
 ## 8. Go-live notes

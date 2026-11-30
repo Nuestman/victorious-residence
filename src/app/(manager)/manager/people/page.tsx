@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import {
   CreateModal,
+  PortalIconLink,
   PortalTable,
   SectionCard,
   SegmentedTabs,
@@ -189,12 +190,11 @@ export default async function ManagerPeoplePage({
                       header: "",
                       className: "text-right",
                       cell: (row) => (
-                        <Link
+                        <PortalIconLink
                           href={`/manager/residents/${row.id}`}
-                          className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                        >
-                          View
-                        </Link>
+                          label={`View ${row.fullName}`}
+                          icon="view"
+                        />
                       ),
                     },
                   ]}
@@ -265,12 +265,11 @@ export default async function ManagerPeoplePage({
                       header: "",
                       className: "text-right",
                       cell: (row) => (
-                        <Link
+                        <PortalIconLink
                           href={`/manager/staff/${row.id}`}
-                          className="text-sm font-medium text-forest underline-offset-2 hover:underline"
-                        >
-                          View
-                        </Link>
+                          label={`View ${row.fullName}`}
+                          icon="view"
+                        />
                       ),
                     },
                   ]}

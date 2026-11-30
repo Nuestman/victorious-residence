@@ -16,6 +16,8 @@ type CancelBookingFormProps = {
   mode: "resident" | "staff";
   hasDeposit: boolean;
   isOccupied: boolean;
+  /** `plain` for modal bodies; `card` for standalone panels. */
+  layout?: "card" | "plain";
 };
 
 export function CancelBookingForm({
@@ -23,6 +25,7 @@ export function CancelBookingForm({
   mode,
   hasDeposit,
   isOccupied,
+  layout = "card",
 }: CancelBookingFormProps) {
   const [state, formAction, pending] = useActionState(
     cancelBookingAction,
@@ -35,54 +38,56 @@ export function CancelBookingForm({
       ? "Cancel reservation"
       : "Withdraw application";
 
+  const formClass =
+    layout === "plain"
+      ? "space-y-4"
+      : "space-y-3 rounded-md border border-red-200 bg-red-50/60 p-4";
+
   return (
-    <form
-      action={formAction}
-      className="space-y-3 rounded-md border border-red-200 bg-red-50/60 p-4"
-    >
+    <form action={formAction} className={formClass}>
       <input type="hidden" name="bookingId" value={bookingId} />
-      <div className="space-y-1">
-        <h3 className="text-sm font-medium text-red-950">{title}</h3>
-        <p className="text-sm text-red-900/80">
-          {hasDeposit
-            ? "This releases the bed. Accepted deposits are non-refundable unless management settles an exception offline."
-            : "This closes the application so you can choose another bed later."}
-        </p>
-      </div>
+      {layout === "card" ? (
+        <div className="space-y-1">
+          <h3 className="text-sm font-medium text-red-950">{title}</h3>
+          <p className="text-sm text-red-900/80">
+            {hasDeposit
+              ? "This releases the bed. Accepted deposits are non-refundable unless management settles an exception offline."
+              : "This closes the application so you can choose another bed later."}
+          </p>
+        </div>
+      ) : null}
 
       {mode === "staff" ? (
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-stone-700">
+          <span className="text-sm font-medium text-ink">
             Staff note (required)
           </span>
           <textarea
             name="reviewNote"
-            rows={2}
+            rows={3}
             required
             minLength={3}
             maxLength={500}
             disabled={pending}
-            className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-stone-900 disabled:bg-stone-50"
+            className="w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-ink disabled:bg-cream"
             placeholder="Reason for cancellation"
           />
         </label>
       ) : (
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-stone-700">
-            Note (optional)
-          </span>
+          <span className="text-sm font-medium text-ink">Note (optional)</span>
           <textarea
             name="reviewNote"
             rows={2}
             maxLength={500}
             disabled={pending}
-            className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-stone-900 disabled:bg-stone-50"
+            className="w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-ink disabled:bg-cream"
             placeholder="Optional reason"
           />
         </label>
       )}
 
-      <label className="flex items-start gap-2 text-sm text-stone-800">
+      <label className="flex items-start gap-2 text-sm text-ink/80">
         <input
           type="checkbox"
           name="confirmCancel"
@@ -101,10 +106,14 @@ export function CancelBookingForm({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-md border border-red-300 bg-white px-4 py-2.5 text-sm font-medium text-red-800 disabled:opacity-60"
+        className={
+          layout === "plain"
+            ? "inline-flex w-full items-center justify-center gap-2 rounded-md border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-800 disabled:opacity-60"
+            : "inline-flex items-center gap-2 rounded-md border border-red-300 bg-white px-4 py-2.5 text-sm font-medium text-red-800 disabled:opacity-60"
+        }
       >
         <PortalIcon name="reject" className="h-4 w-4" />
-        {pending ? "Cancelling…" : title}
+        {pending ? "Cancelling…" : layout === "plain" ? `Confirm ${title.toLowerCase()}` : title}
       </button>
     </form>
   );
